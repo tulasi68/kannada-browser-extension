@@ -8,3 +8,110 @@
   background-color: rgba(255, 215, 0, 0.28);
   border-radius: 2px;
 }
+
+.ak-editor-overlay {
+  position: absolute;
+  pointer-events: none;
+  color: transparent;
+  background: transparent;
+  border-color: transparent;
+  z-index: 2147483640;
+  overflow: hidden;
+}
+
+.ak-editor-mark {
+  color: transparent;
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #b71c1c;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.ak-editor-badge {
+  position: absolute;
+  z-index: 2147483645;
+  background: #b71c1c;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.ak-editor-popover {
+  position: absolute;
+  z-index: 2147483647;
+  width: 276px;
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #e0e0e0;
+  border-top: 3px solid #b71c1c;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  font-family: "Noto Sans Kannada", system-ui, sans-serif;
+}
+
+.ak-hidden {
+  display: none !important;
+}
+
+.ak-pop-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ak-pop-word {
+  font-size: 14px;
+  font-weight: 700;
+  color: #b71c1c;
+}
+
+.ak-stem-tag {
+  font-size: 10.5px;
+  color: #5f6368;
+  margin-left: 4px;
+}
+
+.ak-pop-sub {
+  font-size: 11px;
+  color: #5f6368;
+  margin: 7px 0 5px;
+}
+
+.ak-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ak-chip {
+  background: #fef2f2;
+  color: #7f1d1d;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ak-chip:hover {
+  background: #fee2e2;
+}
+
+.ak-ignore-btn {
+  background: transparent;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  color: #5f6368;
+  font-size: 11px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
