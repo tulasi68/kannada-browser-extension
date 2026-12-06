@@ -29,6 +29,7 @@ async function loadBundledVocabulary() {
   }) : tuple);
   return { index, entries };
 }
+
 function showStatus(msg) {
   statusDiv.textContent = msg;
   setTimeout(() => (statusDiv.textContent = ""), 2500);
@@ -55,6 +56,7 @@ chrome.storage.local.get(
   {
     isEnabled: true,
     showTooltips: true,
+    editorAssistant: true,
     whitelistOnly: false,
     allowedDomains: DEFAULT_DOMAINS,
     masterDictionary: {},
@@ -63,6 +65,7 @@ chrome.storage.local.get(
   (data) => {
     document.getElementById("toggleActive").checked = data.isEnabled;
     document.getElementById("toggleHighlight").checked = data.showTooltips;
+    document.getElementById("toggleEditor").checked = data.editorAssistant !== false;
     document.getElementById("toggleWhitelist").checked = data.whitelistOnly;
 
     renderCustomWords(data.customWords);
@@ -90,6 +93,9 @@ document.getElementById("toggleActive").addEventListener("change", (e) => {
 });
 document.getElementById("toggleHighlight").addEventListener("change", (e) => {
   chrome.storage.local.set({ showTooltips: e.target.checked }, reloadActiveTab);
+});
+document.getElementById("toggleEditor").addEventListener("change", (e) => {
+  chrome.storage.local.set({ editorAssistant: e.target.checked }, reloadActiveTab);
 });
 document.getElementById("toggleWhitelist").addEventListener("change", (e) => {
   chrome.storage.local.set({ whitelistOnly: e.target.checked }, reloadActiveTab);
