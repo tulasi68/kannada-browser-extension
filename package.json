@@ -1,8 +1,8 @@
 {
   "name": "kannada-browser-extension",
   "private": true,
-  "version": "6.0.2",
-  "description": "Offline Kannada news text converter browser extension",
+  "version": "7.0.0",
+  "description": "Opt-in Chrome writing assistant using the curated KannadaWords vocabulary",
   "scripts": {
     "build:vocabulary": "node build-vocabulary.mjs",
     "test": "node --test"

@@ -1,95 +1,64 @@
 # KannadaWords Browser Writing Assistant
 
-A companion Chrome extension for the [KannadaWords application](https://kannadawords.vercel.app/).
+A companion Chrome desktop extension for the [KannadaWords application](https://kannadawords.vercel.app/).
 
 **Repository:** https://github.com/tulasi68/kannada-browser-extension  
 **Vocabulary source of truth:** https://github.com/tulasi68/Kannadawords
 
 ## Purpose
 
-This project helps people write Kannada in supported browser editors by identifying words covered by the KannadaWords curated vocabulary and offering the native-Kannada alternatives recorded for those words.
+This is a **word-level Kannada writing assistant**. Select a Kannada word in a supported editor to see the native-Kannada alternatives recorded for that exact form in the curated KannadaWords vocabulary.
 
-It is a **word-level writing assistant**, not the KannadaWords website, not a grammar checker, not a general spellchecker, and not an automatic sentence or paragraph rewriter.
+It is not a grammar checker, spellchecker, automatic converter, AI paraphraser or full-sentence rewriting tool.
 
-## How it is different from KannadaWords
-
-The two repositories serve different purposes:
+## How it differs from KannadaWords
 
 | Project | Responsibility |
 |---|---|
-| [Kannadawords](https://github.com/tulasi68/Kannadawords) | Main vocabulary application, curated word records, meanings, alternatives, evidence and editorial review; includes its existing full-passage “ಅಚ್ಚ ಕನ್ನಡದಲ್ಲಿ ಮರುಹೇಳಿ” feature |
-| This repository | Browser integration for supported editors: detect relevant words, show vocabulary-backed alternatives, and apply a replacement only when the writer chooses it |
+| [Kannadawords](https://github.com/tulasi68/Kannadawords) | Main vocabulary application, curated word records, meanings, alternatives, evidence and editorial review; includes its existing full-passage rewrite feature |
+| This repository | Chrome integration: recognise an explicitly selected exact word, display recorded alternatives, and apply only the alternative the writer chooses |
 
-The extension must reuse the vocabulary and approved suggestion data from Kannadawords. It must not create a competing dictionary or independently invent replacements.
+The main KannadaWords repository remains the source of truth. This extension bundles a local, versioned copy of its vocabulary for fast, private matching.
 
-## Intended writer workflow
+## Writer workflow
 
-1. The writer types or pastes Kannada in a supported editor.
-2. The extension identifies words that match the curated vocabulary.
-3. It marks those words unobtrusively.
-4. Selecting a marked word opens its available Kannada alternatives.
-5. The writer chooses an alternative, or dismisses the suggestion.
-6. Only the chosen word is replaced.
+1. Open a supported editor in desktop Chrome and write or paste Kannada text.
+2. Select one complete word that appears in the curated vocabulary.
+3. Choose **ಪದ ಪರ್ಯಾಯಗಳು**.
+4. Review the recorded alternatives and any usage notes.
+5. Click one alternative to replace only the selected text, or dismiss the panel.
 
-The extension must preserve the surrounding sentence, punctuation, formatting, cursor position and selection as reliably as the host editor allows. It must never rewrite a page or document automatically.
+Nothing is changed automatically. Ordinary webpage text is not scanned, underlined or rewritten. Unknown words and forms that are not exact vocabulary entries are left alone. The extension does not strip suffixes or manufacture inflected alternatives.
 
-If an entry has multiple alternatives or uncertain editorial status, present the choices and relevant qualification; do not select an alternative arbitrarily. Do not invent replacements or infer new ones from suffix heuristics without an approved vocabulary rule.
+When a vocabulary entry is marked ambiguous, its recorded choices are presented as choices. The extension does not decide which one is correct.
 
-## Initial scope
+## Current implementation
 
-The first release is intentionally narrow:
+The feature/word-level-writing-assistant development branch contains the first implementation of the agreed word-level workflow:
 
-- **Platform:** Chrome desktop, Manifest V3.
-- **Initial editor types:** ordinary HTML text inputs, textareas and compatible contenteditable fields.
-- **Pilot:** validate one or two real editor environments before expanding.
-- **Next integration:** Microsoft Word is a separate planned add-in, not something this browser extension can edit directly.
+- Chrome Manifest V3.
+- Local loading of the bundled KannadaWords vocabulary and shards.
+- Exact-form lookup only; no suffix heuristics.
+- Selection support for ordinary text inputs, textareas and compatible contenteditable editors.
+- A small in-page action and alternatives panel, isolated in a Shadow DOM.
+- Explicit replacement only after the writer clicks an alternative.
+- Input events are dispatched so editor frameworks can observe a replacement.
+- A simple extension toggle; no page-wide conversion mode.
 
-Google Docs, canvas-based editors, complex newsroom CMS editors, native desktop applications and mobile apps are not automatically supported. Each needs its own compatibility assessment and tests. Do not claim support until tested.
+The initial implementation has not yet been certified against particular newsroom or government editors. Editor frameworks differ, and some may require dedicated adapters. Complex editors such as Google Docs, canvas-based editors, embedded frames and custom newsroom CMS interfaces are not assumed to work until individually tested.
 
-## Vocabulary and matching rules
+## Matching and vocabulary rules
 
-- The Kannadawords repository is the canonical source for vocabulary and editorial decisions.
-- Build or consume a versioned vocabulary dataset from that source; record its source revision/build identifier.
-- Preserve all approved alternatives and ambiguity information.
-- Use exact curated forms initially. Inflectional matching must be conservative and backed by reviewed Kannada-specific rules.
-- Do not use suffix guessing to manufacture suggestions.
-- Do not treat every Kannada word as Sanskrit-derived merely because it resembles a source form.
-- Keep unknown, ambiguous or unreviewed cases unchanged and let the writer decide.
-- The extension's matching and suggestion output should be regression-tested against the live Kannadawords application and a curated Kannada test set.
+- Match only the exact selected form in the bundled vocabulary.
+- Display only the primary and alternative values supplied by the source dataset.
+- Preserve ambiguity flags and usage notes.
+- Do not infer a root from a suffixed form.
+- Do not invent a replacement when no exact source entry exists.
+- Keep matching local in the browser; ordinary editor text is not sent to a server.
 
-## Privacy and safety
+Changes to vocabulary content, meanings, candidate alternatives or linguistic evidence belong in [tulasi68/Kannadawords](https://github.com/tulasi68/Kannadawords). Browser integration, editor adapters, selection handling and replacement behaviour belong here.
 
-- Prefer local vocabulary matching; typing must not send text to a server.
-- Do not upload whole pages or documents.
-- Do not call an AI rewriting endpoint for ordinary word matches.
-- Any future context-aware network request must be explicitly initiated or clearly opt-in, explain what text is sent, and transmit only the minimum necessary context.
-- Never replace text without an explicit writer action.
-
-## Current implementation status
-
-This repository contains an existing Manifest V3 extension with bundled vocabulary, page-text conversion features and an experimental editor assistant. These existing capabilities are **not yet equivalent to the intended product described above**.
-
-In particular:
-
-- The current extension has page-wide text conversion behaviour. The intended writing assistant should be focused on editable writing areas; ordinary webpage content should not be silently transformed.
-- The experimental editor assistant needs reliability work for editor compatibility, safe replacement, cursor/selection handling and formatting preservation.
-- Existing matching and suffix-candidate behaviour must be checked against the canonical Kannadawords vocabulary and editorial status. Unapproved or guessed suggestions must not be offered as authoritative alternatives.
-- Google Docs and other complex editors have not been certified.
-
-Do not describe the extension as production-ready for all editors. The first milestone is a reliable, locally processed word-level assistant in one or two tested Chrome editor environments.
-
-## Development priorities
-
-1. Audit the current extension and identify page-wide conversion code versus editor-assistant code.
-2. Make the editor assistant the clear primary experience; ensure page text outside editable fields is not modified by the writing-assistant workflow.
-3. Align its vocabulary and alternatives with the canonical Kannadawords data.
-4. Remove or disable speculative suffix-based suggestions unless backed by reviewed rules.
-5. Make suggestions explicit and replacements limited to the selected word.
-6. Test typing, paste, Kannada IME composition, punctuation, mixed Kannada/English text, cursor position, selection, undo/redo and formatting.
-7. Pilot with one or two representative Chrome editors. Expand only after those tests pass.
-8. Plan Microsoft Word as a separate integration using the same vocabulary contract.
-
-## Build and test
+## Development and testing
 
 Requirements: Node.js 20 or newer.
 
@@ -98,35 +67,47 @@ npm run build:vocabulary
 npm test
 ```
 
-The build fetches the canonical vocabulary source from the selected Kannadawords ref (default: `main`) and regenerates the local index and shards. Legacy `newwords.txt` is not merged into the active extension vocabulary. To build from another branch or tag:
+The vocabulary build fetches MergedMasterCopy_10000.csv from the canonical Kannadawords repository (default ref: main) and regenerates the local index and shards. It records the source blob SHA in vocabulary.json.
+
+To build from a specific branch or tag:
 
 ```sh
-KANNADAWORDS_REF=feature/editor-extension-v6 npm run build:vocabulary
+KANNADAWORDS_REF=main npm run build:vocabulary
 ```
 
-This is a build-time fetch only. The extension makes no runtime request to Kannadawords for ordinary local matching.
+The extension does not contact the Kannadawords website at runtime for ordinary word matching.
 
-## Install locally
+## Install locally and run the test page
 
-1. Open `chrome://extensions` in desktop Chrome.
-2. Enable **Developer mode**.
-3. Select **Load unpacked**.
-4. Choose this repository's root directory.
+1. Use desktop Google Chrome.
+2. Open chrome://extensions.
+3. Enable **Developer mode**.
+4. Select **Load unpacked**.
+5. Choose this repository's root folder.
+6. In the extension details, enable **Allow access to file URLs** for the local test fixture.
+7. Open test-editor.html from the downloaded repository in Chrome.
 
-Installation does not imply compatibility with every website or editor. Test each target editor before relying on it.
+The test page contains a text input, textarea, contenteditable field and ordinary webpage paragraph. Select the complete word **ಕ್ಷೀರ** in each editor. The **ಪದ ಪರ್ಯಾಯಗಳು** action should appear and offer **ಹಾಲು**. The ordinary paragraph must remain unchanged and must not show the action. This fixture checks basic browser behaviour; it is not a substitute for testing real target editors.
+
+## Project roadmap
+
+1. Validate exact selection and replacement in a plain HTML textarea and a contenteditable editor.
+2. Pilot one or two real editor environments used by the intended writers.
+3. Test Kannada IME composition, paste, mixed Kannada/English text, punctuation, cursor/selection behaviour, formatting, undo/redo and framework-controlled inputs.
+4. Add editor-specific adapters only where the pilot demonstrates they are needed.
+5. Treat Microsoft Word as a separate future add-in using the same vocabulary contract.
 
 ## Main files
 
-- `manifest.json` — browser extension manifest.
-- `content.js` — content-script integration and editor handling.
-- `trie_converter.js` — vocabulary matching and conversion logic.
-- `vocabulary-import.js` — dictionary importer and normalization.
-- `popup.html` / `popup.js` — extension controls and tester.
-- `build-vocabulary.mjs` — reproducible vocabulary build.
-- `vocabulary.json` and `vocabulary-*.json` — local vocabulary index and shards.
-- `root-candidates.json` — inactive candidates for future review.
-- `morphology-rules.json` — explicit morphology approval gate.
+- manifest.json — Chrome Manifest V3 configuration.
+- content.js — editor selection, suggestion UI and explicit replacement.
+- trie_converter.js — exact vocabulary lookup.
+- vocabulary.json and vocabulary-*.json — local vocabulary index and shards.
+- build-vocabulary.mjs — reproducible vocabulary build from KannadaWords.
+- tests/extension.test.cjs — vocabulary and matching regression tests.
+- popup.html / popup.js — extension enable/disable control.
+- morphology-rules.json — currently empty approval gate for any future reviewed morphology.
 
-## Project boundary
+## Compatibility and privacy
 
-Changes to vocabulary content, meanings, candidate alternatives or linguistic evidence belong in [tulasi68/Kannadawords](https://github.com/tulasi68/Kannadawords). Changes to Chrome integration, editor adapters, underlines, popovers and safe text replacement belong here.
+This is a Chrome desktop pilot, not a universal editor plugin. The extension does not upload page contents or call an AI rewriting service. It works from the locally bundled vocabulary and only replaces text after an explicit writer action.

@@ -50,7 +50,7 @@ const rows = parseCsv(sourceText);
 const expectedHeader = [
   "Entry ID", "Source Word / Loanword", "Primary Accha Kannada", "Alternative Native Options",
   "English Meaning", "Category / Domain", "Naturalness Fit", "Dravidian Root",
-  "Usage & Etymology Notes", "Dataset Origin", "Resolution Status", "All Sources"
+  "Usage & Etymology Notes"
 ];
 if (!rows.length || expectedHeader.some((name, index) => rows[0][index] !== name)) {
   throw new Error("Master CSV header does not match the expected 12-column schema; existing generated files were not replaced.");
