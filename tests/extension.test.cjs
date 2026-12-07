@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const { parseVocabularyFile, parseMarkdownRows, buildVocabularyIndex } = require("../vocabulary-import.js");
 const { AccagannadaTrie } = require("../trie_converter.js");
 
@@ -101,4 +102,17 @@ test("manifest loads the writing assistant without page-wide conversion resource
   assert.match(manifest.name, /KannadaWords/u);
   assert.deepEqual(manifest.content_scripts[0].js, ["trie_converter.js", "content.js"]);
   assert.equal(manifest.web_accessible_resources, undefined);
+});
+
+
+test("browser scripts parse successfully and no longer include page-wide conversion", () => {
+  for (const file of ["content.js", "popup.js"]) {
+    const source = fs.readFileSync(path.join(root, file), "utf8");
+    assert.doesNotThrow(() => new vm.Script(source, { filename: file }));
+  }
+  const contentScript = fs.readFileSync(path.join(root, "content.js"), "utf8");
+  assert.match(contentScript, /trie\.getSuggestions\(selected\.text\)/u);
+  assert.match(contentScript, /setRangeText\(replacement/u);
+  assert.match(contentScript, /range\.deleteContents\(\)/u);
+  assert.doesNotMatch(contentScript, /MutationObserver|walkDOM|tokenizeAndConvert/u);
 });
