@@ -41,6 +41,7 @@ This is a build-time fetch only. The extension makes no runtime request to Kanna
 ## Features
 
 - Enable or disable conversion.
+- Experimental **Editor Assistant**: underline recognised Kannada terms in supported text inputs, textareas and contenteditable fields, then show native-Kannada alternatives for explicit user selection.
 - Show or hide source/alternative tooltips.
 - Add custom exact-word mappings.
 - Import Markdown, CSV, TSV, or JSON dictionaries.
@@ -50,7 +51,8 @@ This is a build-time fetch only. The extension makes no runtime request to Kanna
 ## Privacy and limitations
 
 - Page text is processed locally; it is not sent to a server.
-- Editable fields, code, scripts, and styles are skipped.
+- Ordinary page-text conversion skips editable fields, code, scripts and styles; the optional Editor Assistant works locally on supported editable fields.
+- Complex editors such as Google Docs/canvas-based editors are not yet certified; compatibility must be tested before claiming support.
 - Phrases split across separate HTML text nodes may not match.
 - Ambiguous and unknown forms remain unchanged.
 - General Kannada morphology and automatic verb conjugation are not claimed.
