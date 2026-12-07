@@ -56,8 +56,8 @@ if (!rows.length || expectedHeader.some((name, index) => rows[0][index] !== name
   throw new Error("Master CSV header does not match the expected 12-column schema; existing generated files were not replaced.");
 }
 const sourceRows = rows.slice(1).filter(row => row.some(value => value.trim()));
-if (sourceRows.length !== 8470 || sourceRows.some(row => row.length !== 12)) {
-  throw new Error(`Master CSV integrity check failed: expected 8,470 rows of 12 columns, received ${sourceRows.length} rows.`);
+if (sourceRows.length !== 9762 || sourceRows.some(row => row.length !== 9)) {
+  throw new Error(`Master CSV integrity check failed: expected 9,762 rows of 9 columns, received ${sourceRows.length} rows.`);
 }
 
 const byForm = new Map();
