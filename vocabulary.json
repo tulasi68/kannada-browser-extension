@@ -5,17 +5,17 @@
   "sourceRepository": "tulasi68/Kannadawords",
   "sourcePath": "MergedMasterCopy_10000.csv",
   "sourceRef": "main",
-  "sourceBlobSha": "1275a3f749a64fd8acf8d90350a0f9ee2933e1ba",
+  "sourceBlobSha": "8e3330fa99e5d022c917044f0e042643fdd28092",
   "policy": {
     "exactForms": "Only explicit source forms in the master CSV are matched.",
     "ambiguousForms": "All preferred primary options are retained as alternatives; entries with multiple options or malformed primary cells are never auto-converted.",
     "morphology": "No suffix stripping, conjugation, or inferred morphology is performed."
   },
   "stats": {
-    "sourceRows": 8470,
-    "uniqueForms": 7045,
-    "autoConvertibleForms": 5508,
-    "ambiguousForms": 1537
+    "sourceRows": 9762,
+    "uniqueForms": 7866,
+    "autoConvertibleForms": 6123,
+    "ambiguousForms": 1743
   },
   "shards": [
     "vocabulary-01.json",
