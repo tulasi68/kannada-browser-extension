@@ -24,27 +24,15 @@
     }
     .kw-toolbar { padding: 4px; }
     .kw-panel { width: min(320px, calc(100vw - 20px)); padding: 12px; }
-    .kw-toolbar button, .kw-panel button {
-      font: inherit; cursor: pointer; border-radius: 7px;
-    }
-    .kw-action {
-      border: 0; background: #174ea6; color: white; padding: 7px 11px;
-      font-weight: 600; white-space: nowrap;
-    }
+    .kw-toolbar button, .kw-panel button { font: inherit; cursor: pointer; border-radius: 7px; }
+    .kw-action { border: 0; background: #174ea6; color: white; padding: 7px 11px; font-weight: 600; white-space: nowrap; }
     .kw-heading { font-weight: 700; margin: 0 0 4px; font-size: 14px; }
     .kw-original { color: #5f6368; margin: 0 0 9px; overflow-wrap: anywhere; }
     .kw-note { color: #5f6368; font-size: 11px; margin: 8px 0 0; }
     .kw-options { display: grid; gap: 6px; }
-    .kw-option {
-      text-align: left; padding: 8px 10px; background: #f1f5fb;
-      color: #174ea6; border: 1px solid #d2e3fc; font-weight: 600;
-    }
+    .kw-option { text-align: left; padding: 8px 10px; background: #f1f5fb; color: #174ea6; border: 1px solid #d2e3fc; font-weight: 600; }
     .kw-option:hover { background: #e8f0fe; }
-    .kw-empty { color: #5f6368; font-size: 12px; }
-    .kw-close {
-      float: right; border: 0; background: transparent; color: #5f6368;
-      padding: 2px 5px; font-size: 18px;
-    }
+    .kw-close { float: right; border: 0; background: transparent; color: #5f6368; padding: 2px 5px; font-size: 18px; }
     [hidden] { display: none !important; }
   `;
   const toolbar = document.createElement("div");
@@ -85,9 +73,9 @@
   }
 
   function isEditable(element) {
-    if (!element || !(element instanceof HTMLElement)) return false;
-    if (element.closest("#kannada-words-assistant-host")) return false;
-    return isTextControl(element) || element.isContentEditable;
+    return Boolean(element && element instanceof HTMLElement
+      && !element.closest("#kannada-words-assistant-host")
+      && (isTextControl(element) || element.isContentEditable));
   }
 
   function selectionFromControl(element) {
@@ -95,11 +83,7 @@
     const start = element.selectionStart;
     const end = element.selectionEnd;
     if (end <= start) return null;
-    return {
-      kind: "control", element, start, end,
-      text: element.value.slice(start, end),
-      rect: element.getBoundingClientRect()
-    };
+    return { kind: "control", element, start, end, text: element.value.slice(start, end), rect: element.getBoundingClientRect() };
   }
 
   function selectionFromContentEditable(element) {
@@ -110,21 +94,19 @@
     if (!element.contains(range.startContainer) || !element.contains(range.endContainer)) return null;
     const text = range.toString();
     if (!text) return null;
-    const rect = range.getBoundingClientRect();
-    return { kind: "range", element, range: range.cloneRange(), text, rect };
+    return { kind: "range", element, range: range.cloneRange(), text, rect: range.getBoundingClientRect() };
   }
 
   function getSelectionInfo() {
     const element = document.activeElement;
-    if (isEditable(element)) {
-      return selectionFromControl(element) || selectionFromContentEditable(element);
-    }
+    if (isEditable(element)) return selectionFromControl(element) || selectionFromContentEditable(element);
     const selection = window.getSelection();
     if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
     const range = selection.getRangeAt(0);
     const parent = range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
       ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
-    const editor = parent && parent.closest && parent.closest('[contenteditable="true"],[contenteditable=""],[role="textbox"]');
+    const editor = parent && parent.closest
+      && parent.closest('[contenteditable="true"],[contenteditable=""],[role="textbox"]');
     if (!editor || !editor.isContentEditable) return null;
     return selectionFromContentEditable(editor);
   }
@@ -142,13 +124,13 @@
     if (!enabled || !ready) return;
     const selected = getSelectionInfo();
     if (!selected) {
-      if (!panel.matches(":hover")) toolbar.hidden = true;
+      if (panel.hidden) toolbar.hidden = true;
       return;
     }
     const match = trie.getSuggestions(selected.text);
     if (!match || !match.options.length) {
       toolbar.hidden = true;
-      if (!panel.matches(":hover")) panel.hidden = true;
+      if (panel.hidden) panel.hidden = true;
       activeSelection = null;
       currentSuggestions = null;
       return;
@@ -175,20 +157,14 @@
 
   function dispatchInput(element, inputType, data) {
     let event;
-    try {
-      event = new InputEvent("input", { bubbles: true, inputType, data });
-    } catch {
-      event = new Event("input", { bubbles: true });
-    }
+    try { event = new InputEvent("input", { bubbles: true, inputType, data }); }
+    catch { event = new Event("input", { bubbles: true }); }
     element.dispatchEvent(event);
   }
 
   function applyReplacement(replacement) {
     const saved = activeSelection;
-    if (!enabled || !saved || !selectionStillMatches(saved)) {
-      hideUI();
-      return;
-    }
+    if (!enabled || !saved || !selectionStillMatches(saved)) { hideUI(); return; }
     if (saved.kind === "control") {
       saved.element.focus();
       saved.element.setRangeText(replacement, saved.start, saved.end, "end");
@@ -210,10 +186,7 @@
   }
 
   function openPanel() {
-    if (!activeSelection || !currentSuggestions || !selectionStillMatches(activeSelection)) {
-      hideUI();
-      return;
-    }
+    if (!activeSelection || !currentSuggestions || !selectionStillMatches(activeSelection)) { hideUI(); return; }
     panel.replaceChildren();
     const close = document.createElement("button");
     close.type = "button";
@@ -223,20 +196,12 @@
     close.addEventListener("click", hideUI);
     const heading = document.createElement("p");
     heading.className = "kw-heading";
-    heading.textContent = currentSuggestions.ambiguous
-      ? "ಪರಿಶೀಲಿಸಬೇಕಾದ ಪರ್ಯಾಯಗಳು"
-      : "ನಿಘಂಟಿನಲ್ಲಿರುವ ಪರ್ಯಾಯಗಳು";
+    heading.textContent = currentSuggestions.ambiguous ? "ಪರಿಶೀಲಿಸಬೇಕಾದ ಪರ್ಯಾಯಗಳು" : "ನಿಘಂಟಿನಲ್ಲಿರುವ ಪರ್ಯಾಯಗಳು";
     const original = document.createElement("p");
     original.className = "kw-original";
     original.textContent = "ಆಯ್ದ ಪದ: " + activeSelection.text;
     const options = document.createElement("div");
     options.className = "kw-options";
-    if (!currentSuggestions.options.length) {
-      const empty = document.createElement("p");
-      empty.className = "kw-empty";
-      empty.textContent = "ಈ ಪದಕ್ಕೆ ಬೇರೆ ದಾಖಲಾದ ಪರ್ಯಾಯವಿಲ್ಲ.";
-      options.appendChild(empty);
-    }
     for (const word of currentSuggestions.options) {
       const button = document.createElement("button");
       button.type = "button";
@@ -259,7 +224,6 @@
 
   actionButton.addEventListener("mousedown", event => event.preventDefault());
   actionButton.addEventListener("click", openPanel);
-
   document.addEventListener("mouseup", () => setTimeout(inspectSelection, 0), true);
   document.addEventListener("keyup", event => {
     if (["Shift", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
@@ -267,18 +231,12 @@
     }
   }, true);
   document.addEventListener("selectionchange", () => setTimeout(inspectSelection, 0), true);
-  document.addEventListener("scroll", () => {
-    if (activeSelection && !toolbar.hidden) positionAt(activeSelection.rect);
-  }, true);
   document.addEventListener("pointerdown", event => {
-    if (!host.contains(event.target) && !host.shadowRoot?.contains(event.target)) {
-      if (panel.hidden) toolbar.hidden = true;
-    }
+    if (event.target !== host && panel.hidden) toolbar.hidden = true;
   }, true);
 
   chrome.storage.local.get({ isEnabled: true }, settings => {
     enabled = settings.isEnabled !== false;
-    if (!enabled) return;
     fetch(chrome.runtime.getURL("vocabulary.json"))
       .then(response => {
         if (!response.ok) throw new Error("Vocabulary index could not be loaded");
