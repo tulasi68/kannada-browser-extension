@@ -77,15 +77,17 @@ KANNADAWORDS_REF=main npm run build:vocabulary
 
 The extension does not contact the Kannadawords website at runtime for ordinary word matching.
 
-## Install locally
+## Install locally and run the test page
 
 1. Use desktop Google Chrome.
 2. Open chrome://extensions.
 3. Enable **Developer mode**.
 4. Select **Load unpacked**.
 5. Choose this repository's root folder.
+6. In the extension details, enable **Allow access to file URLs** for the local test fixture.
+7. Open test-editor.html from the downloaded repository in Chrome.
 
-Select a known Kannada word in a text field or compatible editor. If the vocabulary contains that exact form and at least one alternative, the **ಪದ ಪರ್ಯಾಯಗಳು** action appears.
+The test page contains a text input, textarea, contenteditable field and ordinary webpage paragraph. Select the complete word **ಕ್ಷೀರ** in each editor. The **ಪದ ಪರ್ಯಾಯಗಳು** action should appear and offer **ಹಾಲು**. The ordinary paragraph must remain unchanged and must not show the action. This fixture checks basic browser behaviour; it is not a substitute for testing real target editors.
 
 ## Project roadmap
 
