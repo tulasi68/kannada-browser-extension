@@ -11,7 +11,7 @@ A standalone Manifest V3 browser extension for conservative, offline Kannada tex
 - Preserves every primary candidate and alternative native option, plus usage notes, for review.
 - Does not guess noun suffixes or verb conjugations. Morphology remains disabled until Kannada-specific paradigms are reviewed.
 
-The single vocabulary source is `tulasi68/Kannadawords/MergedMasterCopy_10000.csv` (8,470 rows; 12 columns). The build validates its header, row count, and JSON-array suggestion columns, then records the exact source blob SHA and build statistics. Vocabulary is bundled locally, so conversion works offline after installation.
+The single vocabulary source is `tulasi68/Kannadawords/MergedMasterCopy_10000.csv` (9,762 rows; 9 columns). The build validates its header, row count, and JSON-array suggestion columns, then records the exact source blob SHA and build statistics. Vocabulary is bundled locally, so conversion works offline after installation.
 
 ## Build and test
 
