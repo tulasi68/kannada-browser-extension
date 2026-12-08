@@ -1,13 +1,15 @@
 # KannadaWords Browser Writing Assistant
 
-A companion Chrome desktop extension for the [KannadaWords application](https://kannadawords.vercel.app/).
+A companion browser extension for the [KannadaWords application](https://kannadawords.vercel.app/).
 
 **Repository:** https://github.com/tulasi68/kannada-browser-extension  
 **Vocabulary source of truth:** https://github.com/tulasi68/Kannadawords
 
 ## Purpose
 
-This is a **word-level Kannada writing assistant**. Select a Kannada word in a supported editor to see the native-Kannada alternatives recorded for that exact form in the curated KannadaWords vocabulary.
+This is a **word-level Kannada writing assistant**. While you write or paste Kannada text into a supported editor, the extension identifies exact words in the curated KannadaWords vocabulary that have alternatives and marks them with a subtle dotted underline.
+
+Click an underlined word to view its recorded native-Kannada alternatives and usage notes. Choose an alternative to replace only that word.
 
 It is not a grammar checker, spellchecker, automatic converter, AI paraphraser or full-sentence rewriting tool.
 
@@ -15,48 +17,47 @@ It is not a grammar checker, spellchecker, automatic converter, AI paraphraser o
 
 | Project | Responsibility |
 |---|---|
-| [Kannadawords](https://github.com/tulasi68/Kannadawords) | Main vocabulary application, curated word records, meanings, alternatives, evidence and editorial review; includes its existing full-passage rewrite feature |
-| This repository | Chrome integration: recognise an explicitly selected exact word, display recorded alternatives, and apply only the alternative the writer chooses |
+| [Kannadawords](https://kannadawords.vercel.app/) | Main vocabulary application, curated word records, meanings, alternatives, evidence and editorial review; includes its existing full-passage rewrite feature |
+| This repository | Browser integration: underline exact vocabulary forms inside supported editors, show recorded alternatives on click, and apply only the alternative the writer chooses |
 
-The main KannadaWords repository remains the source of truth. This extension bundles a local, versioned copy of its vocabulary for fast, private matching.
+The main KannadaWords repository remains the source of truth. This extension bundles a local, versioned copy of its vocabulary for fast, private matching. The KannadaWords application is not modified by this extension work.
 
 ## Writer workflow
 
-1. Open a supported editor in desktop Chrome and write or paste Kannada text.
-2. Select one complete word that appears in the curated vocabulary.
-3. Choose **ಪದ ಪರ್ಯಾಯಗಳು**.
-4. Review the recorded alternatives and any usage notes.
-5. Click one alternative to replace only the selected text, or dismiss the panel.
+1. Open a supported editor in the browser and write or paste Kannada text.
+2. Words with exact entries and recorded alternatives are underlined automatically.
+3. Click an underlined word.
+4. Review the alternatives and any usage notes.
+5. Click an alternative to replace only that word.
 
-Nothing is changed automatically. Ordinary webpage text is not scanned, underlined or rewritten. Unknown words and forms that are not exact vocabulary entries are left alone. The extension does not strip suffixes or manufacture inflected alternatives.
+There is no need to select the word first or use a separate toolbar button. Nothing is changed automatically. Ordinary webpage text outside editable fields is not scanned, underlined or rewritten.
 
-When a vocabulary entry is marked ambiguous, its recorded choices are presented as choices. The extension does not decide which one is correct.
+Unknown words and forms that are not exact vocabulary entries are left alone. The extension does not strip suffixes or manufacture inflected alternatives. When a vocabulary entry is marked ambiguous, its recorded choices are presented as choices; the extension does not decide which one is correct.
 
-## Current implementation
-
-The feature/word-level-writing-assistant development branch contains the first implementation of the agreed word-level workflow:
+## Current implementation (7.1.0)
 
 - Chrome Manifest V3.
 - Local loading of the bundled KannadaWords vocabulary and shards.
 - Exact-form lookup only; no suffix heuristics.
-- Selection support for ordinary text inputs, textareas and compatible contenteditable editors.
-- A small in-page action and alternatives panel, isolated in a Shadow DOM.
-- Explicit replacement only after the writer clicks an alternative.
-- Input events are dispatched so editor frameworks can observe a replacement.
-- A simple extension toggle; no page-wide conversion mode.
+- Automatic underlining in supported text inputs, textareas and contenteditable editors.
+- Click an underline to open an alternatives panel.
+- Explicit replacement only after the writer chooses an alternative.
+- Ambiguity flags and usage notes are preserved.
+- Matching is local in the browser; editor text is not sent to a server.
+- Extension enable/disable control.
 
-The initial implementation has not yet been certified against particular newsroom or government editors. Editor frameworks differ, and some may require dedicated adapters. Complex editors such as Google Docs, canvas-based editors, embedded frames and custom newsroom CMS interfaces are not assumed to work until individually tested.
+The automatic underline experience is an initial editor pilot. Editor frameworks differ, and some may require dedicated adapters. Complex editors such as Google Docs, canvas-based editors, embedded frames and custom newsroom CMS interfaces are not assumed to work until individually tested. Text-control overlays depend on matching the editor's typography and layout; test them in the actual target editor before wider rollout.
 
 ## Matching and vocabulary rules
 
-- Match only the exact selected form in the bundled vocabulary.
-- Display only the primary and alternative values supplied by the source dataset.
+- Match only exact forms present in the bundled vocabulary.
+- Display only primary and alternative values supplied by the source dataset.
 - Preserve ambiguity flags and usage notes.
 - Do not infer a root from a suffixed form.
 - Do not invent a replacement when no exact source entry exists.
-- Keep matching local in the browser; ordinary editor text is not sent to a server.
+- Do not scan ordinary page paragraphs or rewrite text automatically.
 
-Changes to vocabulary content, meanings, candidate alternatives or linguistic evidence belong in [tulasi68/Kannadawords](https://github.com/tulasi68/Kannadawords). Browser integration, editor adapters, selection handling and replacement behaviour belong here.
+Changes to vocabulary content, meanings, candidate alternatives or linguistic evidence belong in [tulasi68/Kannadawords](https://github.com/tulasi68/Kannadawords). Browser integration, editor adapters, highlighting, selection handling and replacement behaviour belong here.
 
 ## Development and testing
 
@@ -79,35 +80,33 @@ The extension does not contact the Kannadawords website at runtime for ordinary 
 
 ## Install locally and run the test page
 
-1. Use desktop Google Chrome.
-2. Open chrome://extensions.
-3. Enable **Developer mode**.
-4. Select **Load unpacked**.
-5. Choose this repository's root folder.
-6. In the extension details, enable **Allow access to file URLs** for the local test fixture.
-7. Open test-editor.html from the downloaded repository in Chrome.
+1. Use a supported desktop browser with extension support.
+2. Open its extensions page.
+3. Enable developer mode and choose **Load unpacked** (Chrome/Chromium-based browsers).
+4. Choose this repository's root folder.
+5. Open test-editor.html from the downloaded repository.
 
-The test page contains a text input, textarea, contenteditable field and ordinary webpage paragraph. Select the complete word **ಕ್ಷೀರ** in each editor. The **ಪದ ಪರ್ಯಾಯಗಳು** action should appear and offer **ಹಾಲು**. The ordinary paragraph must remain unchanged and must not show the action. This fixture checks basic browser behaviour; it is not a substitute for testing real target editors.
+The test page contains a text input, textarea, contenteditable field and ordinary webpage paragraph. The word **ಕ್ಷೀರ** should be underlined in the editable fields and offer **ಹಾಲು** when clicked. The ordinary paragraph must remain unchanged and must not be underlined. This fixture checks basic browser behaviour; it is not a substitute for testing real target editors.
 
 ## Project roadmap
 
-1. Validate exact selection and replacement in a plain HTML textarea and a contenteditable editor.
+1. Validate automatic highlighting and replacement in plain text inputs, textareas and contenteditable editors.
 2. Pilot one or two real editor environments used by the intended writers.
-3. Test Kannada IME composition, paste, mixed Kannada/English text, punctuation, cursor/selection behaviour, formatting, undo/redo and framework-controlled inputs.
+3. Test Kannada IME composition, paste, mixed Kannada/English text, punctuation, cursor behaviour, formatting, undo/redo and framework-controlled inputs.
 4. Add editor-specific adapters only where the pilot demonstrates they are needed.
-5. Treat Microsoft Word as a separate future add-in using the same vocabulary contract.
+5. Treat Microsoft Word and LibreOffice as separate future integrations using the same vocabulary contract.
 
 ## Main files
 
 - manifest.json — Chrome Manifest V3 configuration.
-- content.js — editor selection, suggestion UI and explicit replacement.
+- content.js — editor detection, inline underlining, alternatives panel and explicit replacement.
 - trie_converter.js — exact vocabulary lookup.
 - vocabulary.json and vocabulary-*.json — local vocabulary index and shards.
 - build-vocabulary.mjs — reproducible vocabulary build from KannadaWords.
-- tests/extension.test.cjs — vocabulary and matching regression tests.
+- tests/extension.test.cjs — vocabulary and integration regression tests.
 - popup.html / popup.js — extension enable/disable control.
 - morphology-rules.json — currently empty approval gate for any future reviewed morphology.
 
 ## Compatibility and privacy
 
-This is a Chrome desktop pilot, not a universal editor plugin. The extension does not upload page contents or call an AI rewriting service. It works from the locally bundled vocabulary and only replaces text after an explicit writer action.
+This is an editor pilot, not a universal plugin for every writing application. The extension does not upload page contents or call an AI rewriting service. It uses the locally bundled vocabulary and only replaces a word after the writer explicitly chooses an alternative.
