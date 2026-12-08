@@ -2,8 +2,8 @@
 {
   "manifest_version": 3,
   "name": "KannadaWords – Native Kannada Writing Assistant",
-  "version": "7.0.0",
-  "description": "Select a Kannada word in an editor to view curated native Kannada alternatives. Replacements happen only when you choose one.",
+  "version": "7.1.0",
+  "description": "Automatically underline exact Kannada vocabulary forms with alternatives in supported editors. Click an underline to choose a replacement.",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup.html",
