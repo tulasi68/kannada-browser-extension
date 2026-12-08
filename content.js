@@ -1,64 +1,57 @@
-// Opt-in, exact-word writing assistance. Ordinary page text is never rewritten.
+// Automatic, exact-word Kannada writing assistance for editable fields only.
 (() => {
   "use strict";
-  if (window.__kannadaWordsWritingAssistantV7) return;
-  window.__kannadaWordsWritingAssistantV7 = true;
+  if (window.__kannadaWordsWritingAssistantV8) return;
+  window.__kannadaWordsWritingAssistantV8 = true;
 
   const trie = new AccagannadaTrie();
   let enabled = true;
   let ready = false;
-  let activeSelection = null;
+  let activeTarget = null;
   let currentSuggestions = null;
+  let scanTimer = null;
 
   const host = document.createElement("div");
   host.id = "kannada-words-assistant-host";
   const shadow = host.attachShadow({ mode: "closed" });
   const style = document.createElement("style");
-  style.textContent = `
-    :host { all: initial; }
-    .kw-toolbar, .kw-panel {
-      position: fixed; z-index: 2147483647; box-sizing: border-box;
-      font: 13px/1.45 system-ui, "Noto Sans Kannada", sans-serif;
-      color: #202124; background: #fff; border: 1px solid #dadce0;
-      border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18);
-    }
-    .kw-toolbar { padding: 4px; }
-    .kw-panel { width: min(320px, calc(100vw - 20px)); padding: 12px; }
-    .kw-toolbar button, .kw-panel button { font: inherit; cursor: pointer; border-radius: 7px; }
-    .kw-action { border: 0; background: #174ea6; color: white; padding: 7px 11px; font-weight: 600; white-space: nowrap; }
-    .kw-heading { font-weight: 700; margin: 0 0 4px; font-size: 14px; }
-    .kw-original { color: #5f6368; margin: 0 0 9px; overflow-wrap: anywhere; }
-    .kw-note { color: #5f6368; font-size: 11px; margin: 8px 0 0; }
-    .kw-options { display: grid; gap: 6px; }
-    .kw-option { text-align: left; padding: 8px 10px; background: #f1f5fb; color: #174ea6; border: 1px solid #d2e3fc; font-weight: 600; }
-    .kw-option:hover { background: #e8f0fe; }
-    .kw-close { float: right; border: 0; background: transparent; color: #5f6368; padding: 2px 5px; font-size: 18px; }
-    [hidden] { display: none !important; }
-  `;
-  const toolbar = document.createElement("div");
-  toolbar.className = "kw-toolbar";
-  toolbar.hidden = true;
-  const actionButton = document.createElement("button");
-  actionButton.className = "kw-action";
-  actionButton.type = "button";
-  actionButton.textContent = "ಪದ ಪರ್ಯಾಯಗಳು";
-  toolbar.append(actionButton);
-
+  style.textContent = [
+    ":host { all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; }",
+    ".kw-layer { position: fixed; inset: 0; pointer-events: none; }",
+    ".kw-mirror { position: fixed; visibility: hidden; pointer-events: none; margin: 0; color: transparent; background: transparent; overflow: hidden; white-space: pre-wrap; }",
+    ".kw-mark { position: fixed; display: block; box-sizing: border-box; margin: 0; padding: 0; min-width: 2px; border: 0; border-bottom: 1.5px dotted #b71c1c; border-radius: 0; background: transparent; color: transparent; cursor: pointer; pointer-events: auto; appearance: none; -webkit-appearance: none; }",
+    ".kw-mark:hover { background: rgba(255, 215, 0, .16); }",
+    ".kw-panel { position: fixed; width: min(320px, calc(100vw - 20px)); max-height: min(360px, calc(100vh - 20px)); overflow: auto; box-sizing: border-box; padding: 12px; font: 13px/1.45 system-ui, 'Noto Sans Kannada', sans-serif; color: #202124; background: #fff; border: 1px solid #dadce0; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); pointer-events: auto; }",
+    ".kw-panel[hidden] { display: none !important; }",
+    ".kw-panel button { font: inherit; cursor: pointer; border-radius: 7px; }",
+    ".kw-heading { font-weight: 700; margin: 0 0 4px; font-size: 14px; }",
+    ".kw-original { color: #5f6368; margin: 0 0 9px; overflow-wrap: anywhere; }",
+    ".kw-note { color: #5f6368; font-size: 11px; margin: 8px 0 0; }",
+    ".kw-options { display: grid; gap: 6px; }",
+    ".kw-option { text-align: left; padding: 8px 10px; background: #f1f5fb; color: #174ea6; border: 1px solid #d2e3fc; font-weight: 600; }",
+    ".kw-option:hover { background: #e8f0fe; }",
+    ".kw-close { float: right; border: 0; background: transparent; color: #5f6368; padding: 2px 5px; font-size: 18px; }"
+  ].join("\n");
+  const layer = document.createElement("div");
+  layer.className = "kw-layer";
   const panel = document.createElement("section");
   panel.className = "kw-panel";
   panel.hidden = true;
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", "Native Kannada alternatives");
-  shadow.append(style, toolbar, panel);
+  shadow.append(style, layer, panel);
 
   function mount() {
     if (!host.isConnected && document.documentElement) document.documentElement.appendChild(host);
   }
 
-  function hideUI() {
-    toolbar.hidden = true;
+  function clearMarks() {
+    layer.replaceChildren();
+  }
+
+  function hidePanel() {
     panel.hidden = true;
-    activeSelection = null;
+    activeTarget = null;
     currentSuggestions = null;
   }
 
@@ -78,84 +71,198 @@
       && (isTextControl(element) || element.isContentEditable));
   }
 
-  function selectionFromControl(element) {
-    if (!isTextControl(element) || element.selectionStart == null || element.selectionEnd == null) return null;
-    const start = element.selectionStart;
-    const end = element.selectionEnd;
-    if (end <= start) return null;
-    return { kind: "control", element, start, end, text: element.value.slice(start, end), rect: element.getBoundingClientRect() };
-  }
-
-  function selectionFromContentEditable(element) {
-    if (!element.isContentEditable) return null;
-    const selection = window.getSelection();
-    if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
-    const range = selection.getRangeAt(0);
-    if (!element.contains(range.startContainer) || !element.contains(range.endContainer)) return null;
-    const text = range.toString();
-    if (!text) return null;
-    return { kind: "range", element, range: range.cloneRange(), text, rect: range.getBoundingClientRect() };
-  }
-
-  function getSelectionInfo() {
-    const element = document.activeElement;
-    if (isEditable(element)) return selectionFromControl(element) || selectionFromContentEditable(element);
-    const selection = window.getSelection();
-    if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
-    const range = selection.getRangeAt(0);
-    const parent = range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
-      ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
-    const editor = parent && parent.closest
-      && parent.closest('[contenteditable="true"],[contenteditable=""],[role="textbox"]');
-    if (!editor || !editor.isContentEditable) return null;
-    return selectionFromContentEditable(editor);
-  }
-
-  function positionAt(rect) {
-    const left = Math.max(8, Math.min(window.innerWidth - 190, rect.left));
-    const top = Math.max(8, Math.min(window.innerHeight - 48, rect.bottom + 6));
-    toolbar.style.left = left + "px";
-    toolbar.style.top = top + "px";
-    panel.style.left = Math.max(8, Math.min(window.innerWidth - 330, left)) + "px";
-    panel.style.top = Math.max(8, Math.min(window.innerHeight - 260, top + 42)) + "px";
-  }
-
-  function inspectSelection() {
-    if (!enabled || !ready) return;
-    // Keep the suggestions visible while the user is choosing an option.
-    // Selection events queued before the button click must not close the panel.
-    if (!panel.hidden) return;
-    const selected = getSelectionInfo();
-    if (!selected) {
-      if (panel.hidden) toolbar.hidden = true;
-      return;
+  function tokenMatches(text) {
+    const found = [];
+    const expression = /[\p{L}\p{M}\p{N}\u200c\u200d]+/gu;
+    let match;
+    while ((match = expression.exec(text)) !== null) {
+      const suggestions = trie.getSuggestions(match[0]);
+      if (suggestions && suggestions.options.length) {
+        found.push({ word: match[0], start: match.index, end: match.index + match[0].length, suggestions });
+      }
     }
-    const match = trie.getSuggestions(selected.text);
-    if (!match || !match.options.length) {
-      toolbar.hidden = true;
-      if (panel.hidden) panel.hidden = true;
-      activeSelection = null;
-      currentSuggestions = null;
-      return;
+    return found;
+  }
+
+  function addMarker(rect, target, word, suggestions) {
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
+    const marker = document.createElement("button");
+    marker.type = "button";
+    marker.className = "kw-mark";
+    marker.style.left = rect.left + "px";
+    marker.style.top = Math.max(0, rect.top) + "px";
+    marker.style.width = Math.max(2, rect.width) + "px";
+    marker.style.height = Math.max(5, rect.height) + "px";
+    marker.setAttribute("aria-label", "ಪರ್ಯಾಯ ಪದಗಳು: " + word);
+    marker.title = "ಪರ್ಯಾಯ ಪದಗಳು: " + word;
+    marker.addEventListener("mousedown", event => event.preventDefault());
+    marker.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      activeTarget = target;
+      currentSuggestions = suggestions;
+      openPanel(rect, word);
+    });
+    layer.appendChild(marker);
+  }
+
+  function addControlMarkers(element) {
+    const value = element.value || "";
+    if (!value) return;
+    const rect = element.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const computed = getComputedStyle(element);
+    const mirror = document.createElement("div");
+    mirror.className = "kw-mirror";
+    const properties = [
+      "boxSizing", "font", "fontFamily", "fontSize", "fontWeight", "fontStyle",
+      "letterSpacing", "lineHeight", "textAlign", "textIndent", "textTransform",
+      "wordSpacing", "direction", "tabSize", "paddingTop", "paddingRight",
+      "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth",
+      "borderBottomWidth", "borderLeftWidth", "borderTopStyle", "borderRightStyle",
+      "borderBottomStyle", "borderLeftStyle", "borderRadius"
+    ];
+    for (const property of properties) mirror.style[property] = computed[property];
+    mirror.style.left = rect.left + "px";
+    mirror.style.top = rect.top + "px";
+    mirror.style.width = rect.width + "px";
+    mirror.style.height = rect.height + "px";
+    mirror.style.whiteSpace = element instanceof HTMLTextAreaElement ? "pre-wrap" : "pre";
+    mirror.style.overflowWrap = element instanceof HTMLTextAreaElement ? "break-word" : "normal";
+    mirror.style.wordBreak = computed.wordBreak;
+    mirror.style.overflow = "hidden";
+    mirror.style.color = "transparent";
+    mirror.style.opacity = "0";
+    mirror.style.pointerEvents = "none";
+
+    const matches = tokenMatches(value);
+    const spans = [];
+    let cursor = 0;
+    for (const item of matches) {
+      if (item.start > cursor) mirror.appendChild(document.createTextNode(value.slice(cursor, item.start)));
+      const span = document.createElement("span");
+      span.textContent = item.word;
+      mirror.appendChild(span);
+      spans.push({ span, item });
+      cursor = item.end;
     }
-    activeSelection = selected;
-    currentSuggestions = match;
+    if (cursor < value.length) mirror.appendChild(document.createTextNode(value.slice(cursor)));
+    if (!matches.length) return;
+
+    layer.appendChild(mirror);
+    mirror.scrollTop = element.scrollTop;
+    mirror.scrollLeft = element.scrollLeft;
+
+    for (const { span, item } of spans) {
+      const range = document.createRange();
+      range.selectNodeContents(span);
+      for (const lineRect of range.getClientRects()) {
+        addMarker(lineRect, {
+          kind: "control", element, start: item.start, end: item.end, text: item.word
+        }, item.word, item.suggestions);
+      }
+    }
+  }
+
+  function addContentEditableMarkers(element) {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const parent = node.parentElement;
+        if (!parent || parent.closest("#kannada-words-assistant-host")) return NodeFilter.FILTER_REJECT;
+        if (parent.closest("script,style,noscript,textarea,input,[contenteditable='false']")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    for (const node of nodes) {
+      const text = node.nodeValue;
+      for (const item of tokenMatches(text)) {
+        const range = document.createRange();
+        range.setStart(node, item.start);
+        range.setEnd(node, item.end);
+        const target = {
+          kind: "range", element, range: range.cloneRange(), text: item.word
+        };
+        for (const rect of range.getClientRects()) {
+          addMarker(rect, target, item.word, item.suggestions);
+        }
+      }
+    }
+  }
+
+  function scanAll() {
+    if (!enabled || !ready || !document.documentElement || !panel.hidden) return;
     mount();
-    positionAt(selected.rect);
-    toolbar.hidden = false;
-    panel.hidden = true;
+    clearMarks();
+    const editors = document.querySelectorAll(
+      "textarea,input[type='text'],input[type='search'],input[type='email'],input[type='url'],[contenteditable='true'],[contenteditable=''],[role='textbox']"
+    );
+    for (const element of editors) {
+      if (!isEditable(element)) continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0 || getComputedStyle(element).visibility === "hidden") continue;
+      if (isTextControl(element)) addControlMarkers(element);
+      else if (element.isContentEditable) addContentEditableMarkers(element);
+    }
   }
 
-  function selectionStillMatches(saved) {
-    if (!saved || !saved.element.isConnected) return false;
-    if (saved.kind === "control") {
-      return saved.element.value.slice(saved.start, saved.end) === saved.text
-        && saved.element.selectionStart === saved.start
-        && saved.element.selectionEnd === saved.end;
+  function scheduleScan() {
+    if (!enabled || !ready || !panel.hidden) return;
+    window.clearTimeout(scanTimer);
+    scanTimer = window.setTimeout(scanAll, 120);
+  }
+
+  function positionPanel(rect) {
+    const width = Math.min(320, window.innerWidth - 20);
+    const left = Math.max(10, Math.min(window.innerWidth - width - 10, rect.left));
+    const estimatedHeight = Math.min(300, window.innerHeight - 20);
+    let top = rect.bottom + 8;
+    if (top + estimatedHeight > window.innerHeight - 10) top = Math.max(10, rect.top - estimatedHeight - 8);
+    panel.style.left = left + "px";
+    panel.style.top = top + "px";
+  }
+
+  function openPanel(rect, word) {
+    panel.replaceChildren();
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "kw-close";
+    close.textContent = "×";
+    close.setAttribute("aria-label", "Close");
+    close.addEventListener("click", hidePanel);
+
+    const heading = document.createElement("p");
+    heading.className = "kw-heading";
+    heading.textContent = currentSuggestions.ambiguous
+      ? "ಪರಿಶೀಲಿಸಬೇಕಾದ ಪರ್ಯಾಯಗಳು" : "ನಿಘಂಟಿನಲ್ಲಿರುವ ಪರ್ಯಾಯಗಳು";
+    const original = document.createElement("p");
+    original.className = "kw-original";
+    original.textContent = "ಪದ: " + word;
+    const options = document.createElement("div");
+    options.className = "kw-options";
+
+    for (const candidate of currentSuggestions.options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "kw-option";
+      button.textContent = candidate;
+      button.addEventListener("mousedown", event => event.preventDefault());
+      button.addEventListener("click", () => applyReplacement(candidate));
+      options.appendChild(button);
     }
-    return saved.range.toString() === saved.text
-      && saved.element.contains(saved.range.startContainer)
-      && saved.element.contains(saved.range.endContainer);
+    panel.append(close, heading, original, options);
+    if (currentSuggestions.notes.length) {
+      const note = document.createElement("p");
+      note.className = "kw-note";
+      note.textContent = currentSuggestions.notes.join(" · ");
+      panel.appendChild(note);
+    }
+    positionPanel(rect);
+    panel.hidden = false;
   }
 
   function dispatchInput(element, inputType, data) {
@@ -166,13 +273,18 @@
   }
 
   function applyReplacement(replacement) {
-    const saved = activeSelection;
-    if (!enabled || !saved || !selectionStillMatches(saved)) { hideUI(); return; }
+    const saved = activeTarget;
+    if (!enabled || !saved || !saved.element.isConnected) { hidePanel(); return; }
+
     if (saved.kind === "control") {
+      if (saved.element.value.slice(saved.start, saved.end) !== saved.text) { hidePanel(); return; }
       saved.element.focus();
       saved.element.setRangeText(replacement, saved.start, saved.end, "end");
       dispatchInput(saved.element, "insertReplacementText", replacement);
     } else {
+      if (saved.range.toString() !== saved.text
+        || !saved.element.contains(saved.range.startContainer)
+        || !saved.element.contains(saved.range.endContainer)) { hidePanel(); return; }
       const range = saved.range;
       range.deleteContents();
       const textNode = document.createTextNode(replacement);
@@ -185,58 +297,24 @@
       saved.element.focus();
       dispatchInput(saved.element, "insertReplacementText", replacement);
     }
-    hideUI();
+    hidePanel();
+    scheduleScan();
   }
 
-  function openPanel() {
-    if (!activeSelection || !currentSuggestions || !selectionStillMatches(activeSelection)) { hideUI(); return; }
-    panel.replaceChildren();
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "kw-close";
-    close.textContent = "×";
-    close.setAttribute("aria-label", "Close");
-    close.addEventListener("click", hideUI);
-    const heading = document.createElement("p");
-    heading.className = "kw-heading";
-    heading.textContent = currentSuggestions.ambiguous ? "ಪರಿಶೀಲಿಸಬೇಕಾದ ಪರ್ಯಾಯಗಳು" : "ನಿಘಂಟಿನಲ್ಲಿರುವ ಪರ್ಯಾಯಗಳು";
-    const original = document.createElement("p");
-    original.className = "kw-original";
-    original.textContent = "ಆಯ್ದ ಪದ: " + activeSelection.text;
-    const options = document.createElement("div");
-    options.className = "kw-options";
-    for (const word of currentSuggestions.options) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "kw-option";
-      button.textContent = word;
-      button.addEventListener("mousedown", event => event.preventDefault());
-      button.addEventListener("click", () => applyReplacement(word));
-      options.appendChild(button);
-    }
-    panel.append(close, heading, original, options);
-    if (currentSuggestions.notes.length) {
-      const note = document.createElement("p");
-      note.className = "kw-note";
-      note.textContent = currentSuggestions.notes.join(" · ");
-      panel.appendChild(note);
-    }
-    panel.hidden = false;
-    toolbar.hidden = true;
-  }
-
-  actionButton.addEventListener("mousedown", event => event.preventDefault());
-  actionButton.addEventListener("click", openPanel);
-  document.addEventListener("mouseup", () => setTimeout(inspectSelection, 0), true);
-  document.addEventListener("keyup", event => {
-    if (["Shift", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
-      setTimeout(inspectSelection, 0);
-    }
-  }, true);
-  document.addEventListener("selectionchange", () => setTimeout(inspectSelection, 0), true);
+  document.addEventListener("input", scheduleScan, true);
+  document.addEventListener("change", scheduleScan, true);
+  document.addEventListener("keyup", scheduleScan, true);
+  document.addEventListener("scroll", scheduleScan, true);
+  window.addEventListener("resize", scheduleScan, true);
   document.addEventListener("pointerdown", event => {
-    if (event.target !== host && panel.hidden) toolbar.hidden = true;
+    if (event.target !== host && !panel.hidden) {
+      hidePanel();
+      scheduleScan();
+    }
   }, true);
+
+  const observer = new MutationObserver(scheduleScan);
+  observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
   chrome.storage.local.get({ isEnabled: true }, settings => {
     enabled = settings.isEnabled !== false;
@@ -254,6 +332,7 @@
       .then(shards => {
         trie.loadDictionary({ entries: shards.flat() });
         ready = true;
+        scheduleScan();
       })
       .catch(error => console.error("[KannadaWords] Vocabulary load failed:", error));
   });
@@ -261,6 +340,11 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local" || !changes.isEnabled) return;
     enabled = changes.isEnabled.newValue !== false;
-    if (!enabled) hideUI();
+    if (!enabled) {
+      clearMarks();
+      hidePanel();
+    } else {
+      scheduleScan();
+    }
   });
 })();
