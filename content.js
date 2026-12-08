@@ -122,6 +122,9 @@
 
   function inspectSelection() {
     if (!enabled || !ready) return;
+    // Keep the suggestions visible while the user is choosing an option.
+    // Selection events queued before the button click must not close the panel.
+    if (!panel.hidden) return;
     const selected = getSelectionInfo();
     if (!selected) {
       if (panel.hidden) toolbar.hidden = true;
