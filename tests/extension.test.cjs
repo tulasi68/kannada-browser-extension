@@ -96,23 +96,28 @@ test("morphology remains disabled until linguistic paradigms are reviewed", () =
   assert.deepEqual(candidates, []);
 });
 
-test("manifest loads the writing assistant without page-wide conversion resources", () => {
+test("manifest loads the local vocabulary and inline editor assistant", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
+  assert.equal(manifest.version, "7.1.0");
   assert.match(manifest.name, /KannadaWords/u);
   assert.deepEqual(manifest.content_scripts[0].js, ["trie_converter.js", "content.js"]);
-  assert.equal(manifest.web_accessible_resources, undefined);
+  assert.ok(manifest.web_accessible_resources[0].resources.includes("vocabulary.json"));
 });
 
 
-test("browser scripts parse successfully and no longer include page-wide conversion", () => {
+test("browser scripts parse and implement editor-only automatic underlining", () => {
   for (const file of ["content.js", "popup.js"]) {
     const source = fs.readFileSync(path.join(root, file), "utf8");
     assert.doesNotThrow(() => new vm.Script(source, { filename: file }));
   }
   const contentScript = fs.readFileSync(path.join(root, "content.js"), "utf8");
-  assert.match(contentScript, /trie\.getSuggestions\(selected\.text\)/u);
+  assert.match(contentScript, /trie\.getSuggestions\(match\[0\]\)/u);
+  assert.match(contentScript, /className = "kw-mark"/u);
+  assert.match(contentScript, /ಪರ್ಯಾಯ ಪದಗಳು/u);
   assert.match(contentScript, /setRangeText\(replacement/u);
   assert.match(contentScript, /range\.deleteContents\(\)/u);
-  assert.doesNotMatch(contentScript, /MutationObserver|walkDOM|tokenizeAndConvert/u);
+  assert.match(contentScript, /new MutationObserver/u);
+  assert.match(contentScript, /textarea,input\[type='text'\]/u);
+  assert.doesNotMatch(contentScript, /document\.body\.innerText|tokenizeAndConvert/u);
 });
