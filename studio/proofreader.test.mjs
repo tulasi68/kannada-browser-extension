@@ -4,7 +4,7 @@ import { KannadaProofreader, oneEditApart } from "./proofreader.js";
 
 const dictionary = [
   ["ಮನೆ", "ಮನೆ", [], [], 0],
-  ["ಮನೆ", "ಮನೆ", [], [], 0],
+  ["ಮರ", "ಮರ", [], [], 0],
   ["ವೃಕ್ಷ", "ಮರ", [], [], 1]
 ];
 
