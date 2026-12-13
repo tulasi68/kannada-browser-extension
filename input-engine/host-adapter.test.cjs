@@ -12,7 +12,6 @@ const fixtureProfile = {
   source: { provenance: "synthetic unit-test fixture", verified: true },
   glyphs: [
     { legacy: "K", unicode: "ಕ", kind: "consonant" },
-    { legacy: "aa", unicode: "ಾ", kind: "matra" },
     { legacy: "i", unicode: "ಿ", kind: "matra" },
     { legacy: "e", unicode: "ೆ", kind: "matra" },
     { legacy: "A", unicode: "ಾ", kind: "matra" }
@@ -37,11 +36,11 @@ test("profile rejects duplicate legacy sequences instead of silently overwriting
 });
 
 test("legacy conversion applies declared split-matra rules and round-trips", () => {
-  assert.equal(nudiAsciiToUnicode("Kaa", fixtureProfile), "ಕಾ");
+  assert.equal(nudiAsciiToUnicode("KA", fixtureProfile), "ಕಾ");
   assert.equal(nudiAsciiToUnicode("Ki", fixtureProfile), "ಕಿ");
   assert.equal(nudiAsciiToUnicode("KeA", fixtureProfile), "ಕೋ");
   assert.equal(unicodeToNudiAscii("ಕೋ", fixtureProfile), "KeA");
-  assert.throws(() => nudiAsciiToUnicode("Kaa"), /profile is required/u);
+  assert.throws(() => nudiAsciiToUnicode("KA"), /profile is required/u);
 });
 
 test("reverse conversion refuses ambiguous reverse glyphs", () => {
@@ -83,10 +82,10 @@ test("external IME composition suspends internal KGP ownership", () => {
 
 test("plain ASCII paste requires an explicit interpretation; Unicode import normalizes NFC", () => {
   const host = new EditorHost();
-  assert.throws(() => host.ingest("Kaa"), /ambiguous/u);
+  assert.throws(() => host.ingest("KA"), /ambiguous/u);
   assert.equal(host.ingest("ಕನ್ನಡ", { encoding: "unicode" }), "ಕನ್ನಡ");
-  assert.throws(() => host.ingest("Kaa", { encoding: "legacy-nudi-ascii" }), /verified Nudi profile/u);
-  assert.equal(host.ingest("Kaa", { encoding: "legacy-nudi-ascii", profile: fixtureProfile }), "ಕಾ");
+  assert.throws(() => host.ingest("KA", { encoding: "legacy-nudi-ascii" }), /verified Nudi profile/u);
+  assert.equal(host.ingest("KA", { encoding: "legacy-nudi-ascii", profile: fixtureProfile }), "ಕಾ");
 });
 
 test("external input resets the internal KGP state and reports normalized Unicode", () => {
