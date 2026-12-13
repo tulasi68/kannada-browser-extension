@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Versioned legacy Kannada input profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "name", "encoding", "glyphs"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "version": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "encoding": { "const": "legacy-font-byte-map" },
+    "fontNames": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provenance", "verified"],
+      "properties": {
+        "provenance": { "type": "string", "minLength": 1 },
+        "verified": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    },
+    "glyphs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["legacy", "unicode", "kind"],
+        "properties": {
+          "legacy": { "type": "string", "minLength": 1 },
+          "unicode": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["consonant", "independent-vowel", "matra", "mark", "virama", "special"] }
+        }
+      }
+    },
+    "sequenceRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "from", "to"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "from": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "to": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "fixtures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["legacy", "unicode"],
+        "properties": {
+          "legacy": { "type": "string" },
+          "unicode": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}
