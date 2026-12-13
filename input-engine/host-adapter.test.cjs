@@ -9,10 +9,12 @@ const fixtureProfile = {
   version: "1.0.0",
   name: "Test-only mapping",
   encoding: "legacy-font-byte-map",
+  source: { provenance: "synthetic unit-test fixture", verified: true },
   glyphs: [
     { legacy: "K", unicode: "ಕ", kind: "consonant" },
     { legacy: "aa", unicode: "ಾ", kind: "matra" },
-    { legacy: "i", unicode: "ಿ", kind: "matra" }
+    { legacy: "i", unicode: "ಿ", kind: "matra" },
+    { legacy: "e", unicode: "ೆ", kind: "matra" }
   ],
   sequenceRules: [
     { id: "test-o-matra", from: ["ೆ", "ಾ"], to: ["ೊ"] }
@@ -33,9 +35,11 @@ test("profile rejects duplicate legacy sequences instead of silently overwriting
   }), /Duplicate legacy sequence/u);
 });
 
-test("legacy conversion requires an explicit profile and applies only declared sequence rules", () => {
+test("legacy conversion applies declared split-matra rules and round-trips", () => {
   assert.equal(nudiAsciiToUnicode("Kaa", fixtureProfile), "ಕಾ");
   assert.equal(nudiAsciiToUnicode("Ki", fixtureProfile), "ಕಿ");
+  assert.equal(nudiAsciiToUnicode("Kea", fixtureProfile), "ಕೋ");
+  assert.equal(unicodeToNudiAscii("ಕೋ", fixtureProfile), "Kea");
   assert.throws(() => nudiAsciiToUnicode("Kaa"), /profile is required/u);
 });
 
@@ -80,7 +84,7 @@ test("plain ASCII paste requires an explicit interpretation; Unicode import norm
   const host = new EditorHost();
   assert.throws(() => host.ingest("Kaa"), /ambiguous/u);
   assert.equal(host.ingest("ಕನ್ನಡ", { encoding: "unicode" }), "ಕನ್ನಡ");
-  assert.throws(() => host.ingest("Kaa", { encoding: "legacy-nudi-ascii" }), /profile/u);
+  assert.throws(() => host.ingest("Kaa", { encoding: "legacy-nudi-ascii" }), /verified Nudi profile/u);
   assert.equal(host.ingest("Kaa", { encoding: "legacy-nudi-ascii", profile: fixtureProfile }), "ಕಾ");
 });
 
