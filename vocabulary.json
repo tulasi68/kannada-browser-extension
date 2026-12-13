@@ -1,21 +1,29 @@
 {
   "schemaVersion": 2,
   "format": "compact-arrays-v1",
-  "dataset": "Kannadawords MergedMasterCopy_10000.csv",
+  "dataset": "Kannadawords unified master and newspaper vocabulary",
   "sourceRepository": "tulasi68/Kannadawords",
-  "sourcePath": "MergedMasterCopy_10000.csv",
+  "sourcePaths": [
+    "master-vocabulary.json",
+    "newspaper-vocabulary.json"
+  ],
   "sourceRef": "main",
-  "sourceBlobSha": "8e3330fa99e5d022c917044f0e042643fdd28092",
+  "sourceBlobShas": {
+    "master": "4f0ed58df0225ef807d873dc0105d14cc8c6dbd9",
+    "newspaper": "c1e8e2804c18a83f4044cfc46162203fb9980e13"
+  },
   "policy": {
-    "exactForms": "Only explicit source forms in the master CSV are matched.",
-    "ambiguousForms": "All preferred primary options are retained as alternatives; entries with multiple options or malformed primary cells are never auto-converted.",
+    "exactForms": "Only explicit source forms in the canonical vocabulary are matched; slash-separated source forms are indexed individually.",
+    "ambiguousForms": "All recorded alternatives are shown. Multiple choices and newspaper entries awaiting review are marked for writer review; nothing is replaced automatically.",
     "morphology": "No suffix stripping, conjugation, or inferred morphology is performed."
   },
   "stats": {
-    "sourceRows": 9762,
-    "uniqueForms": 7866,
-    "autoConvertibleForms": 6123,
-    "ambiguousForms": 1743
+    "masterEntries": 8865,
+    "newspaperEntries": 651,
+    "sourceEntries": 9516,
+    "uniqueForms": 8992,
+    "autoConvertibleForms": 1620,
+    "ambiguousForms": 7372
   },
   "shards": [
     "vocabulary-01.json",
@@ -25,7 +33,8 @@
     "vocabulary-05.json",
     "vocabulary-06.json",
     "vocabulary-07.json",
-    "vocabulary-08.json"
+    "vocabulary-08.json",
+    "vocabulary-09.json"
   ],
   "rootCandidatesFile": "root-candidates.json"
 }
