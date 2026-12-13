@@ -34,7 +34,7 @@ There is no need to select the word first or use a separate toolbar button. Noth
 
 Unknown words and forms that are not exact vocabulary entries are left alone. The extension does not strip suffixes or manufacture inflected alternatives. When a vocabulary entry is marked ambiguous, its recorded choices are presented as choices; the extension does not decide which one is correct.
 
-## Current implementation (7.1.0)
+## Current implementation (7.2.0)
 
 - Chrome Manifest V3.
 - Local loading of the bundled KannadaWords vocabulary and shards.
@@ -68,7 +68,7 @@ npm run build:vocabulary
 npm test
 ```
 
-The vocabulary build fetches MergedMasterCopy_10000.csv from the canonical Kannadawords repository (default ref: main) and regenerates the local index and shards. It records the source blob SHA in vocabulary.json.
+The vocabulary build fetches both master-vocabulary.json and newspaper-vocabulary.json from the canonical Kannadawords repository (default ref: main), merges their structured alternative arrays without lossy CSV parsing, and regenerates the local index and shards. It records both source blob SHAs in vocabulary.json. Newspaper entries still awaiting editorial review are visibly marked for writer review; the extension never replaces text automatically.
 
 To build from a specific branch or tag:
 
@@ -76,7 +76,7 @@ To build from a specific branch or tag:
 KANNADAWORDS_REF=main npm run build:vocabulary
 ```
 
-The extension does not contact the Kannadawords website at runtime for ordinary word matching.
+The extension does not contact the Kannadawords website at runtime for ordinary word matching. A GitHub Actions workflow checks the canonical vocabulary daily and commits refreshed local shards when the source changes. You can also run the sync manually from the Actions tab.
 
 ## Install locally and run the test page
 
@@ -101,7 +101,8 @@ The test page contains a text input, textarea, contenteditable field and ordinar
 - manifest.json — Chrome Manifest V3 configuration.
 - content.js — editor detection, inline underlining, alternatives panel and explicit replacement.
 - trie_converter.js — exact vocabulary lookup.
-- vocabulary.json and vocabulary-*.json — local vocabulary index and shards.
+- vocabulary.json and vocabulary-*.json — local vocabulary index and shards, synced from both canonical KannadaWords vocabulary datasets.
+- .github/workflows/sync-vocabulary.yml — daily and manually triggered vocabulary sync.
 - build-vocabulary.mjs — reproducible vocabulary build from KannadaWords.
 - tests/extension.test.cjs — vocabulary and integration regression tests.
 - popup.html / popup.js — extension enable/disable control.
