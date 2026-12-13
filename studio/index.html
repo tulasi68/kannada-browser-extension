@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="kn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>ಅಚ್ಚ ಕನ್ನಡ ಬರಹಮನೆ | Accha Kannada Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Accha Kannada Studio home">
+      <span class="brand-mark">ಅ</span>
+      <span><strong>ಅಚ್ಚ ಕನ್ನಡ ಬರಹಮನೆ</strong><small>Accha Kannada Studio</small></span>
+    </a>
+    <span class="privacy-note"><span class="status-dot"></span> ನಿಮ್ಮ ಬರಹ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತದೆ</span>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">KANNADA WRITING WORKSPACE</p>
+      <h1>ನಿಮ್ಮ ನುಡಿ. ನಿಮ್ಮ ಬರಹ.</h1>
+      <p>ಕನ್ನಡದಲ್ಲಿ ಬರೆಯಿರಿ. ಪದಗಳ ಅಚ್ಚ ಕನ್ನಡದ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ. ನಿಮಗೆ ಬೇಕಾದುದನ್ನು ನೀವೇ ಆರಿಸಿ.</p>
+    </section>
+
+    <section class="workspace" aria-label="Kannada editor">
+      <div class="toolbar">
+        <label class="control">
+          <span>ಒಳಬರಹ ವಿಧಾನ</span>
+          <select id="inputMode" aria-label="Input method">
+            <option value="system">System / OS Kannada IME</option>
+            <option value="nudi">Nudi (pass-through)</option>
+            <option value="baraha">Baraha (pass-through)</option>
+          </select>
+        </label>
+        <label class="control">
+          <span>ಉಳಿಸುವ ರೂಪ</span>
+          <select id="exportCodec" aria-label="Export encoding">
+            <option value="unicode">Unicode (UTF-8)</option>
+            <option value="nudi" disabled>Nudi legacy — verified profile not yet available</option>
+            <option value="baraha" disabled>Baraha legacy — verified profile not yet available</option>
+          </select>
+        </label>
+        <span class="toolbar-spacer"></span>
+        <button id="copyButton" class="button button-light" type="button">ನಕಲಿಸಿ</button>
+        <button id="downloadButton" class="button button-primary" type="button">ಕಡತವಾಗಿ ಉಳಿಸಿ</button>
+      </div>
+
+      <div class="editor-heading">
+        <div><strong>ಬರಹದ ಹಾಳೆ</strong><span id="wordCount">0 ಪದಗಳು</span></div>
+        <span id="editorStatus" role="status">Unicode ಬರಹಕ್ಕೆ ಸಿದ್ಧ</span>
+      </div>
+      <div class="editor-wrap">
+        <div id="highlightLayer" class="highlight-layer" aria-hidden="true"></div>
+        <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"
+          aria-label="Kannada writing area" placeholder="ಇಲ್ಲಿ ಕನ್ನಡದಲ್ಲಿ ಬರೆಯಲು ಅಥವಾ ಪಠ್ಯವನ್ನು ಅಂಟಿಸಲು ಪ್ರಾರಂಭಿಸಿ…"></textarea>
+      </div>
+      <p class="editor-hint">ಚುಕ್ಕಿ ಗೆರೆ ಇರುವ ಪದದ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ ಕೆಳಗಿನ ಸಲಹೆಯನ್ನು ಆರಿಸಿ. ನಿಮ್ಮ ಒಪ್ಪಿಗೆಯಿಲ್ಲದೆ ಪದ ಬದಲಾಗುವುದಿಲ್ಲ.</p>
+
+      <section class="suggestions" aria-labelledby="suggestionsTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">WORD CHOICES</p><h2 id="suggestionsTitle">ಅಚ್ಚ ಕನ್ನಡದ ಸಲಹೆಗಳು</h2></div>
+          <span id="issueCount" class="count-pill">0</span>
+        </div>
+        <div id="suggestionList" class="suggestion-list">
+          <p class="empty-state">ನಿಮ್ಮ ಬರಹದಲ್ಲಿ ಪದಗಳ ಆಯ್ಕೆಗಳು ಕಂಡುಬಂದಾಗ ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.</p>
+        </div>
+      </section>
+
+      <aside id="choicePanel" class="choice-panel" hidden aria-live="polite">
+        <div class="choice-top"><div><small>ನೀವು ಬರೆದ ಪದ</small><strong id="choiceWord"></strong></div><button id="closeChoice" class="icon-button" type="button" aria-label="Close">×</button></div>
+        <p id="choiceNote" class="choice-note"></p>
+        <div id="choiceOptions" class="choice-options"></div>
+      </aside>
+    </section>
+
+    <section class="input-note">
+      <span class="note-icon">i</span>
+      <p><strong>Nudi / Baraha ಹೊಂದಾಣಿಕೆ:</strong> ಈ ಬರಹಮನೆ Nudi, Baraha ಅಥವಾ ನಿಮ್ಮ ಗಣಕದ ಕನ್ನಡ IME ಈಗಾಗಲೇ ನೀಡುವ Unicode ಒಳಬರಹವನ್ನು ಸ್ವೀಕರಿಸುತ್ತದೆ. ಆಯ್ದ ಹೊರಗಿನ IME ಯ ಕೀಲಿಗಳನ್ನು ಇದು ತಡೆಹಿಡಿಯುವುದಿಲ್ಲ. Nudi/Baraha ಹಳೆಯ font-encoding ಪಠ್ಯವನ್ನು Unicode ಎಂದು ಊಹಿಸಿ ಬದಲಾಯಿಸುವುದಿಲ್ಲ.</p>
+    </section>
+    <footer>KannadaWords vocabulary · Offline matching · Unicode NFC workspace</footer>
+  </main>
+
+  <script src="../trie_converter.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
