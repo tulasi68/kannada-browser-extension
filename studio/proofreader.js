@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
   const normalize = value => String(value || "").normalize("NFC");
-  const kannada = /^[\\u0C80-\\u0CFF]+$/u;
+  const kannada = /^[\u0C80-\u0CFF]+$/u;
 
   function oneEditApart(a, b) {
     if (a === b || Math.abs(a.length - b.length) > 1) return false;
@@ -39,7 +39,7 @@
 
     check(text) {
       const findings = [];
-      const re = /[\\u0C80-\\u0CFF]+/gu;
+      const re = /[\u0C80-\u0CFF]+/gu;
       let match;
       while ((match = re.exec(String(text || ""))) !== null) {
         const word = normalize(match[0]);
