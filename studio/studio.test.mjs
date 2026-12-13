@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+
+const root = new URL("../", import.meta.url);
+const read = path => fs.readFileSync(new URL(path, root), "utf8");
+
+test("standalone studio is separate from the browser extension entry point", () => {
+  const html = read("studio/index.html");
+  assert.match(html, /id="editor"/u);
+  assert.match(html, /Nudi \(pass-through\)/u);
+  assert.match(html, /Baraha \(pass-through\)/u);
+  assert.match(html, /trie_converter\.js/u);
+  assert.match(html, /app\.js/u);
+});
+
+test("studio uses the canonical repository vocabulary shards, not Gemini CSV imports", () => {
+  const app = read("studio/app.js");
+  assert.match(app, /fetch\("\.\.\/vocabulary\.json"\)/u);
+  assert.match(app, /index\.shards\.map/u);
+  assert.match(app, /lookupExact\(surface\)/u);
+  assert.doesNotMatch(app, /accha_kannada_expansion_batch1_300|vocabulary\.csv/u);
+});
+
+test("studio app and service worker parse as JavaScript", () => {
+  assert.doesNotThrow(() => new vm.Script(read("studio/app.js")));
+  assert.doesNotThrow(() => new vm.Script(read("studio/sw.js")));
+});
+
+test("legacy export options stay disabled until verified profiles exist", () => {
+  const html = read("studio/index.html");
+  assert.match(html, /value="nudi" disabled/u);
+  assert.match(html, /value="baraha" disabled/u);
+  const app = read("studio/app.js");
+  assert.match(app, /navigator\.serviceWorker\.register/u);
+});
+
+test("studio does not auto-apply vocabulary suggestions", () => {
+  const app = read("studio/app.js");
+  assert.match(app, /button\.addEventListener\("click", \(\) => replaceIssue\(issue, option\)\)/u);
+  assert.doesNotMatch(app, /replaceIssue\(issue, issue\.options\[0\]\)/u);
+});
