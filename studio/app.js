@@ -16,6 +16,7 @@
   let issues = [];
   let composing = false;
   let activeIssue = null;
+  let maxPhraseWords = 1;
 
   const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -37,6 +38,7 @@
     }));
     trie = new AccagannadaTrie();
     trie.loadDictionary({ entries });
+    for (const key of trie.entries.keys()) maxPhraseWords = Math.max(maxPhraseWords, key.split(/\\s+/u).length);
     status.textContent = entries.length.toLocaleString() + " ಪದರೂಪಗಳು ಸಿದ್ಧ";
     refresh();
   }
@@ -194,6 +196,10 @@
     URL.revokeObjectURL(url);
     status.textContent = "Unicode UTF-8 ಕಡತ ಸಿದ್ಧವಾಗಿದೆ";
   });
+
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
 
   loadVocabulary().catch(error => {
     status.textContent = "ಪದಕೋಶ ಲೋಡ್ ಆಗಲಿಲ್ಲ";
