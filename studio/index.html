@@ -67,6 +67,14 @@
         </div>
       </section>
 
+      <section class="proofreading" aria-labelledby="proofreadingTitle">
+        <div class="section-heading"><div><p class="eyebrow">SPELLING REVIEW</p><h2 id="proofreadingTitle">ಕಾಗುಣಿತ ಪರಿಶೀಲನೆ</h2></div>
+          <label class="proof-mode">ಪರಿಶೀಲನೆ <select id="proofreadingMode"><option value="suggest" selected>ಸಲಹೆ ನೀಡಿ</option><option value="off">ಆಫ್</option></select></label>
+        </div>
+        <p class="proof-note">ಒಂದೇ ಸ್ಪಷ್ಟವಾದ ಪದರೂಪ ಹೊಂದಾಣಿಕೆ ಕಂಡಾಗ ಮಾತ್ರ ಸೂಚನೆ. ಯಾವುದೇ ಪದವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಪರೀಕ್ಷಿತ ನಿಯಮಗಳೊಂದಿಗೆ ಸೇರಲಿದೆ.</p>
+        <div id="proofreadingList" class="proofreading-list" aria-live="polite">ಪದಕೋಶ ಸಿದ್ಧವಾದ ನಂತರ ಕಾಗುಣಿತ ಪರಿಶೀಲನೆ ನಡೆಯುತ್ತದೆ.</div>
+      </section>
+
       <aside id="choicePanel" class="choice-panel" hidden aria-live="polite">
         <div class="choice-top"><div><small>ನೀವು ಬರೆದ ಪದ</small><strong id="choiceWord"></strong></div><button id="closeChoice" class="icon-button" type="button" aria-label="Close">×</button></div>
         <p id="choiceNote" class="choice-note"></p>
@@ -82,6 +90,7 @@
   </main>
 
   <script src="../trie_converter.js"></script>
+  <script src="./proofreader.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
