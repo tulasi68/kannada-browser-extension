@@ -1,0 +1,32 @@
+# Accha Kannada Studio
+
+A standalone, offline-capable-in-use Kannada writing workspace built by adapting the Gemini-supplied editor interface and using the repository's existing KannadaWords browser vocabulary bundle.
+
+## Run locally
+
+Serve the repository root over HTTP (do not open the HTML with `file://`, because the browser fetches the local vocabulary files):
+
+```sh
+python -m http.server 8000
+```
+
+Open [http://localhost:8000/studio/](http://localhost:8000/studio/).
+
+## Input compatibility
+
+The editor accepts Unicode text from the operating system Kannada keyboard/IME, Nudi, or Baraha. Those external tools remain the sole owners of their keystrokes; this page does not hook or rewrite their keyboard input. Select the input source for your own reference. The selector does not attempt to detect whether Nudi or Baraha is installed.
+
+Built-in KGP and Baraha phonetic synthesis are not enabled in this first studio release: the mappings and editor transaction semantics still require verification. Likewise, legacy Nudi and Baraha font-encoding import/export remain disabled until authoritative, verified profiles and round-trip fixtures exist. ASCII or legacy-font text is never guessed to be Unicode.
+
+## Vocabulary and suggestions
+
+- Loads the existing `vocabulary.json` index and its exact shard files from the repository root.
+- The canonical source remains `tulasi68/Kannadawords`; this studio does not import Gemini's separate CSV files or expansion batch.
+- Uses exact source forms and their recorded alternatives only. It does not strip suffixes, infer roots, or manufacture suggestions.
+- Entries marked ambiguous are labelled for writer review; all recorded options are shown.
+- Suggestions are never applied automatically. The writer explicitly chooses a replacement.
+- Matching happens locally in the browser; editor text is not sent to a server.
+
+## Current scope
+
+This is the first standalone editor milestone, not yet a full Nudi/Baraha replacement. It provides a writing surface, vocabulary suggestions, pass-through compatibility, and Unicode UTF-8 copy/download. More advanced grammar, spelling, phrase rules, internal keyboard layouts, rich-text editing, and legacy document conversion require separate validated work.
