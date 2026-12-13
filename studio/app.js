@@ -15,7 +15,6 @@
   let trie = null;
   let issues = [];
   let composing = false;
-  let activeIssue = null;
   let maxPhraseWords = 1;
 
   const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
@@ -48,13 +47,26 @@
     const tokens = [];
     const re = /[\u0C80-\u0CFF]+/gu;
     let match;
-    while ((match = re.exec(text)) !== null) tokens.push({ value: match[0], start: match.index, end: match.index + match[0].length });
+    while ((match = re.exec(text)) !== null) {
+      const start = match.index, end = start + match[0].length;
+      const before = text.slice(0, start), after = text.slice(end);
+      if (/[\p{L}\p{M}\p{N}]$/u.test(before) || /^[\p{L}\p{M}\p{N}]/u.test(after)) continue;
+      tokens.push({ value: match[0], start, end });
+    }
     const maxWords = maxPhraseWords;
     const found = [];
     for (let i = 0; i < tokens.length;) {
       let hit = null, hitEnd = i;
       const upper = Math.min(tokens.length, i + maxWords);
       for (let j = upper; j > i; j--) {
+        let separatedOnlyByWhitespace = true;
+        for (let k = i + 1; k < j; k++) {
+          if (!/^\s+$/u.test(text.slice(tokens[k - 1].end, tokens[k].start))) {
+            separatedOnlyByWhitespace = false;
+            break;
+          }
+        }
+        if (!separatedOnlyByWhitespace) continue;
         const surface = tokens.slice(i, j).map(t => t.value).join(" ");
         const entry = trie.lookupExact(surface);
         if (entry) {
@@ -110,7 +122,6 @@
 
   function openChoices(issue) {
     if (!issue) return;
-    activeIssue = issue;
     choiceWord.textContent = issue.surface;
     choiceNote.textContent = (issue.ambiguous ? "ಈ ದಾಖಲೆಗೆ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಆಯ್ಕೆಗಳಿವೆ. ಸಂದರ್ಭಕ್ಕೆ ತಕ್ಕುದನ್ನು ಪರಿಶೀಲಿಸಿ. " : "") +
       (issue.notes || []).join(" · ");
