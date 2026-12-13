@@ -22,6 +22,18 @@ It is not a grammar checker, spellchecker, automatic converter, AI paraphraser o
 
 The main KannadaWords repository remains the source of truth. This extension bundles a local, versioned copy of its vocabulary for fast, private matching. The KannadaWords application is not modified by this extension work.
 
+## Standalone Accha Kannada Studio (early preview)
+
+The separate `studio/` directory contains a standalone Unicode Kannada writing workspace adapted from the Gemini-supplied editor. It reuses the exact vocabulary bundle already maintained by this repository and the canonical KannadaWords project; it does not import a second CSV dictionary.
+
+To try it locally, serve the repository root over HTTP and open `/studio/`:
+
+```sh
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000/studio/`. The Studio accepts Unicode input from the system Kannada IME, Nudi or Baraha without intercepting their keystrokes. Built-in KGP synthesis and legacy Nudi/Baraha conversion remain disabled until their mappings are verified. This preview is separate from the browser extension and does not change its installation or behaviour.
+
 ## Writer workflow
 
 1. Open a supported editor in the browser and write or paste Kannada text.
