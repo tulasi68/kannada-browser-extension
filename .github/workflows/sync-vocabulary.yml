@@ -1,6 +1,12 @@
 name: Sync KannadaWords vocabulary
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-vocabulary.yml"
+      - "build-vocabulary.mjs"
+      - "tests/**"
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
