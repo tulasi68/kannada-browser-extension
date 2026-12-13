@@ -67,3 +67,27 @@ const unicode = host.ingest(legacyText, {
 - Nudi profiles are deliberately data-only and are not yet populated. Obtain authoritative Nudi 01e/04e/Akshara tables and real source documents before creating them.
 - Sequence rules are profile-specific. Each rule must have regression fixtures and round-trip tests before a profile is marked verified.
 - The existing extension's exact-word vocabulary matching and underline UX are unchanged by this isolated package.
+
+
+## Pluggable driver and codec layer
+
+The plugin contracts live under `core/`, `drivers/` and `codecs/`:
+
+- `InputDriver` is the common keyboard-driver contract.
+- `PassThroughDriver` never consumes a key.
+- `KgpDriver` adapts the existing KGP state machine.
+- `BarahaPhoneticDriver` and `InscriptDriver` use separate, versioned sequence maps.
+- `DriverRegistry` and `CodecRegistry` are independent registries. A driver ID can never overwrite a codec ID.
+- `UnicodeNfcCodec` is the default canonical codec.
+- `NudiAsciiCodec` and `BarahaAnsiCodec` are separate profile-bound codec adapters. They never share glyph maps.
+- `AutoDetectSniffer` identifies Unicode where possible and otherwise asks the user to select a source. It does not claim to distinguish Nudi from Baraha based only on high-byte characters.
+
+The Baraha phonetic profile currently in `profiles/baraha-phonetic.json` is explicitly marked experimental/unverified. It is a scaffolding example based on the supplied notes, not a claim of exact Baraha compatibility. Replace it only after checking the actual Baraha keyboard convention and a user-approved set of expected input/output examples.
+
+A legacy Baraha ANSI converter is intentionally not fabricated. It must have its own authoritative BRH glyph table and codec implementation. Likewise, Nudi 01e, 04e and Akshara must be separate profiles, because the font/encoding variants cannot safely share one guessed table.
+
+### Host integration
+
+`EditorHost` can be given a `DriverRegistry` and selected driver ID. The selected driver alone receives key events. A pass-through driver yields control to the external IME. A codec registry can be supplied separately for explicit import/export through `ingestWithCodec` and `exportWithCodec`.
+
+The phonetic driver is a small sequence-map engine, not yet a full Baraha clone. It needs a verified mapping profile, timeout/commit policy, punctuation handling, Backspace semantics, and browser editor transaction tests before production use.
