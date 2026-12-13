@@ -1,7 +1,7 @@
 "use strict";
 
 const { classifyTextEncoding, normalizeUnicode } = require("./encoding.js");
-const { nudiAsciiToUnicode } = require("./nudi-converter.js");
+const { nudiAsciiToUnicode, unicodeToNudiAscii } = require("./nudi-converter.js");
 
 const MODES = Object.freeze({
   AUTO: "auto",
@@ -19,10 +19,16 @@ const SOURCES = Object.freeze({
   REPLACEMENT: "accha-replacement"
 });
 
+function assertVerifiedProfile(profile) {
+  if (!profile || !profile.source || profile.source.verified !== true) {
+    throw new TypeError("A verified Nudi profile is required for legacy import/export.");
+  }
+}
+
 class EditorHost {
   constructor({
     kgp,
-    converter = { nudiAsciiToUnicode },
+    converter = { nudiAsciiToUnicode, unicodeToNudiAscii },
     matcher = null,
     mode = MODES.AUTO,
     profile = null,
@@ -30,6 +36,7 @@ class EditorHost {
     onKgpKey = () => {},
     onSourceChange = () => {}
   } = {}) {
+    if (!Object.values(MODES).includes(mode)) throw new TypeError("Unknown input mode: " + mode);
     this.kgp = kgp || null;
     this.converter = converter;
     this.matcher = matcher;
@@ -41,7 +48,6 @@ class EditorHost {
     this.externalComposing = false;
     this.lastSource = SOURCES.UNICODE_INPUT;
     this.element = null;
-    this._internalEdit = false;
     this._handlers = null;
   }
 
@@ -49,7 +55,7 @@ class EditorHost {
     if (!Object.values(MODES).includes(mode)) throw new TypeError("Unknown input mode: " + mode);
     this.mode = mode;
     this.kgp?.reset?.();
-    // AUTO is deliberately non-intercepting. The browser cannot reliably tell
+    // AUTO is deliberately non-intercepting. A browser cannot reliably tell
     // whether a legacy-font Nudi workflow is active from ASCII key events alone.
     this._setSource(mode === MODES.INTERNAL_KGP ? SOURCES.BUILT_IN_KGP : SOURCES.UNICODE_INPUT);
   }
@@ -74,7 +80,7 @@ class EditorHost {
       this._syncExternalValue(SOURCES.EXTERNAL_IME);
     };
     const onInput = event => {
-      if (this._internalEdit || event?.isComposing || this.externalComposing) return;
+      if (event?.isComposing || this.externalComposing) return;
       this._syncExternalValue(SOURCES.UNICODE_INPUT);
     };
     const onKeyDown = event => this.handleKeyDown(event);
@@ -138,7 +144,7 @@ class EditorHost {
       text = normalizeUnicode(raw);
       source = SOURCES.PLAIN_IMPORT;
     } else if (encoding === "legacy-nudi-ascii") {
-      if (!profile) throw new TypeError("Select a verified Nudi profile before legacy conversion.");
+      assertVerifiedProfile(profile);
       text = this.converter.nudiAsciiToUnicode(raw, profile);
       source = SOURCES.LEGACY_IMPORT;
     } else if (encoding === "plain-text") {
@@ -180,7 +186,7 @@ class EditorHost {
   }
 
   exportLegacyNudiAscii(text, profile = this.profile) {
-    if (!profile) throw new TypeError("Select a verified Nudi profile before legacy export.");
+    assertVerifiedProfile(profile);
     return this.converter.unicodeToNudiAscii(text, profile);
   }
 
