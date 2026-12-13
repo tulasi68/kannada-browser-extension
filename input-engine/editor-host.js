@@ -32,6 +32,9 @@ class EditorHost {
     matcher = null,
     mode = MODES.AUTO,
     profile = null,
+    driverRegistry = null,
+    activeDriverId = null,
+    codecRegistry = null,
     onChange = () => {},
     onKgpKey = () => {},
     onSourceChange = () => {}
@@ -42,6 +45,9 @@ class EditorHost {
     this.matcher = matcher;
     this.mode = mode;
     this.profile = profile;
+    this.driverRegistry = driverRegistry;
+    this.activeDriverId = activeDriverId;
+    this.codecRegistry = codecRegistry;
     this.onChange = onChange;
     this.onKgpKey = onKgpKey;
     this.onSourceChange = onSourceChange;
@@ -62,6 +68,32 @@ class EditorHost {
 
   setProfile(profile) {
     this.profile = profile;
+  }
+
+  setDriver(driverId) {
+    const next = this.driverRegistry?.get(driverId);
+    if (!next) throw new TypeError("Unknown input driver: " + driverId);
+    this.driverRegistry.get(this.activeDriverId)?.reset?.();
+    this.kgp?.reset?.();
+    this.activeDriverId = driverId;
+    this._setSource(driverId === "passthrough" ? SOURCES.EXTERNAL_IME : "built-in-" + driverId);
+  }
+
+  ingestWithCodec(rawText, codecId) {
+    const codec = this.codecRegistry?.get(codecId);
+    if (!codec || typeof codec.toUnicode !== "function") throw new TypeError("Unknown encoding codec: " + codecId);
+    const text = normalizeUnicode(codec.toUnicode(rawText));
+    this.kgp?.reset?.();
+    this.driverRegistry?.get(this.activeDriverId)?.reset?.();
+    this._setSource(codecId === "unicode-nfc" ? SOURCES.PLAIN_IMPORT : SOURCES.LEGACY_IMPORT);
+    this._emit(text, this.lastSource);
+    return text;
+  }
+
+  exportWithCodec(text, codecId) {
+    const codec = this.codecRegistry?.get(codecId);
+    if (!codec || typeof codec.fromUnicode !== "function") throw new TypeError("Unknown encoding codec: " + codecId);
+    return codec.fromUnicode(normalizeUnicode(text));
   }
 
   attach(element) {
@@ -107,6 +139,27 @@ class EditorHost {
 
   handleKeyDown(event) {
     if (!event || this.externalComposing || event.isComposing || event.keyCode === 229) return false;
+
+    // When a registry driver is selected, it is the sole owner of key synthesis.
+    // A pass-through driver returns handled:false and leaves the OS/IME untouched.
+    const selectedDriver = this.driverRegistry?.get(this.activeDriverId);
+    if (selectedDriver) {
+      const currentText = this.element && typeof this.element.value === "string" ? this.element.value : "";
+      const start = this.element?.selectionStart ?? currentText.length;
+      const end = this.element?.selectionEnd ?? start;
+      const result = selectedDriver.onKeyDown(event, { text: currentText, selectionStart: start, selectionEnd: end });
+      if (!result?.handled) return false;
+      event.preventDefault?.();
+      if (typeof result.text === "string" && this.element && result.text !== currentText) {
+        this.element.value = normalizeUnicode(result.text);
+        const caretStart = result.selectionStart ?? this.element.value.length;
+        const caretEnd = result.selectionEnd ?? caretStart;
+        this.element.setSelectionRange?.(caretStart, caretEnd);
+        this._emit(this.element.value, "built-in-" + selectedDriver.id);
+      }
+      this._setSource("built-in-" + selectedDriver.id);
+      return true;
+    }
     if (this.mode !== MODES.INTERNAL_KGP || !this.kgp) return false;
     if (event.ctrlKey || event.metaKey || event.altKey) return false;
     if (event.key === "Tab" || event.key === "Escape" || event.key === "ArrowLeft" ||
