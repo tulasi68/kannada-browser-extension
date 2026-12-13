@@ -11,8 +11,13 @@
   const choiceWord = document.getElementById("choiceWord");
   const choiceNote = document.getElementById("choiceNote");
   const choiceOptions = document.getElementById("choiceOptions");
+  const proofreadingList = document.getElementById("proofreadingList");
+  const proofreadingMode = document.getElementById("proofreadingMode");
   const closeChoice = document.getElementById("closeChoice");
   let trie = null;
+  let proofreader = null;
+  let proofIssues = [];
+  const ignoredSpellings = new Set();
   let issues = [];
   let composing = false;
   let maxPhraseWords = 1;
@@ -37,6 +42,7 @@
     }));
     trie = new AccagannadaTrie();
     trie.loadDictionary({ entries });
+    proofreader = new KannadaProofreader(entries);
     for (const key of trie.entries.keys()) maxPhraseWords = Math.max(maxPhraseWords, key.split(/\s+/u).length);
     status.textContent = entries.length.toLocaleString() + " ಪದರೂಪಗಳು ಸಿದ್ಧ";
     refresh();
@@ -86,9 +92,11 @@
 
   function renderHighlights() {
     let cursor = 0, html = "";
-    for (const issue of issues) {
+    const allIssues = [...issues.map(item => ({ ...item, kind: "vocabulary" })), ...proofIssues.map(item => ({ ...item, kind: "spelling" }))].sort((a, b) => a.start - b.start);
+    for (const issue of allIssues) {
+      if (issue.start < cursor) continue;
       html += escapeHtml(editor.value.slice(cursor, issue.start));
-      html += '<mark>' + escapeHtml(editor.value.slice(issue.start, issue.end)) + '</mark>';
+      html += '<mark class="' + issue.kind + '-mark">' + escapeHtml(editor.value.slice(issue.start, issue.end)) + '</mark>';
       cursor = issue.end;
     }
     html += escapeHtml(editor.value.slice(cursor));
@@ -111,11 +119,39 @@
     ).join("");
   }
 
+  function renderProofreading() {
+    if (!proofreadingList) return;
+    proofreadingList.replaceChildren();
+    if (proofreadingMode.value === "off") {
+      proofreadingList.textContent = "ಕಾಗುಣಿತ ಪರಿಶೀಲನೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ.";
+      return;
+    }
+    if (!proofIssues.length) {
+      proofreadingList.textContent = "ಸ್ಪಷ್ಟವಾದ, ಒಂದೇ ಸಾಧ್ಯತೆಯ ಕಾಗುಣಿತ ಸೂಚನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಅಪರಿಚಿತ ಪದಗಳನ್ನು ತಪ್ಪು ಎಂದು ಗುರುತಿಸುವುದಿಲ್ಲ.";
+      return;
+    }
+    for (let index = 0; index < proofIssues.length; index++) {
+      const issue = proofIssues[index];
+      const row = document.createElement("div"); row.className = "proof-row";
+      const description = document.createElement("div");
+      const word = document.createElement("strong"); word.textContent = issue.surface;
+      const suggestion = document.createElement("span"); suggestion.className = "proof-suggestion"; suggestion.textContent = " → " + issue.suggestion;
+      const note = document.createElement("small"); note.textContent = "ಸಂಭವನೀಯ ಕಾಗುಣಿತ · ಪರಿಶೀಲಿಸಿ";
+      description.append(word, suggestion, note);
+      const actions = document.createElement("div"); actions.className = "proof-actions";
+      const accept = document.createElement("button"); accept.type = "button"; accept.textContent = "ತಿದ್ದು"; accept.dataset.proofAccept = String(index);
+      const ignore = document.createElement("button"); ignore.type = "button"; ignore.textContent = "ಬಿಡಿ"; ignore.dataset.proofIgnore = String(index);
+      actions.append(accept, ignore); row.append(description, actions); proofreadingList.append(row);
+    }
+  }
+
   function refresh() {
     const text = normalize(editor.value);
     issues = scan(text);
+    proofIssues = proofreadingMode.value === "off" || !proofreader ? [] : proofreader.check(text).filter(item => !ignoredSpellings.has(item.start + ":" + item.surface));
     renderHighlights();
     renderList();
+    renderProofreading();
     const words = text.trim() ? text.trim().split(/\s+/u).length : 0;
     wordCount.textContent = words + " ಪದಗಳು";
   }
@@ -185,6 +221,25 @@
     openChoices(issue);
   });
   closeChoice.addEventListener("click", () => { panel.hidden = true; });
+  proofreadingMode.addEventListener("change", () => { ignoredSpellings.clear(); refresh(); });
+  proofreadingList.addEventListener("click", event => {
+    const accept = event.target.closest("[data-proof-accept]");
+    const ignore = event.target.closest("[data-proof-ignore]");
+    const target = accept || ignore;
+    if (!target) return;
+    const issue = proofIssues[Number(target.dataset.proofAccept ?? target.dataset.proofIgnore)];
+    if (!issue) return;
+    if (ignore) {
+      ignoredSpellings.add(issue.start + ":" + issue.surface);
+      refresh();
+      return;
+    }
+    if (editor.value.slice(issue.start, issue.end) !== issue.surface) { refresh(); return; }
+    editor.setRangeText(issue.suggestion, issue.start, issue.end, "end");
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+    editor.focus();
+    status.textContent = "ಕಾಗುಣಿತದ ಸಲಹೆಯನ್ನು ನೀವು ಒಪ್ಪಿಕೊಂಡಿದ್ದೀರಿ";
+  });
   mode.addEventListener("change", () => {
     const labels = { system:"System / OS IME", nudi:"Nudi pass-through", baraha:"Baraha pass-through" };
     status.textContent = labels[mode.value] + " ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ";
