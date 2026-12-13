@@ -38,7 +38,7 @@
     }));
     trie = new AccagannadaTrie();
     trie.loadDictionary({ entries });
-    for (const key of trie.entries.keys()) maxPhraseWords = Math.max(maxPhraseWords, key.split(/\\s+/u).length);
+    for (const key of trie.entries.keys()) maxPhraseWords = Math.max(maxPhraseWords, key.split(/\s+/u).length);
     status.textContent = entries.length.toLocaleString() + " ಪದರೂಪಗಳು ಸಿದ್ಧ";
     refresh();
   }
@@ -49,7 +49,7 @@
     const re = /[\u0C80-\u0CFF]+/gu;
     let match;
     while ((match = re.exec(text)) !== null) tokens.push({ value: match[0], start: match.index, end: match.index + match[0].length });
-    const maxWords = Math.max(1, ...[...trie.entries.keys()].map(key => key.split(/\s+/u).length));
+    const maxWords = maxPhraseWords;
     const found = [];
     for (let i = 0; i < tokens.length;) {
       let hit = null, hitEnd = i;
