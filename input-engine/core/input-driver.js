@@ -16,15 +16,32 @@ class KgpDriver extends InputDriver {
     super("kgp", "KGP (built-in)");
     if (!engine || typeof engine.handleKey !== "function") throw new TypeError("KgpDriver requires a KGP engine.");
     this.engine = engine;
+    this.anchor = null;
+    this.lastEnd = null;
   }
-  reset() { this.engine.reset?.(); }
+  reset() {
+    this.engine.reset?.();
+    this.anchor = null;
+    this.lastEnd = null;
+  }
   onKeyDown(event, docState) {
     if (!event || event.isComposing || event.keyCode === 229 ||
         event.ctrlKey || event.metaKey || event.altKey) return { handled: false };
+    if (this.anchor !== null && docState.selectionStart !== this.lastEnd) this.reset();
+    if (this.anchor === null) this.anchor = docState.selectionStart;
     const result = this.engine.handleKey(event.key);
     if (!result?.handled) return { handled: false };
-    const text = String(result.text ?? this.engine.getText?.() ?? "").normalize("NFC");
-    return { handled: true, text, selectionStart: text.length, selectionEnd: text.length, state: result.state, docState };
+    const composed = String(result.text ?? this.engine.getText?.() ?? "").normalize("NFC");
+    const replaceEnd = this.lastEnd ?? docState.selectionEnd;
+    const text = docState.text.slice(0, this.anchor) + composed + docState.text.slice(replaceEnd);
+    this.lastEnd = this.anchor + composed.length;
+    return {
+      handled: true,
+      text: text.normalize("NFC"),
+      selectionStart: this.lastEnd,
+      selectionEnd: this.lastEnd,
+      state: result.state
+    };
   }
 }
 module.exports = { InputDriver, PassThroughDriver, KgpDriver };
