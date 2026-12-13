@@ -19,9 +19,9 @@ test("profiled phonetic driver waits for a longer sequence and replaces selectio
   const driver = new BarahaPhoneticDriver({ mappings: { k: "ಕ", ka: "ಕ", kha: "ಖ" } });
   const doc = { text: "abc", selectionStart: 1, selectionEnd: 2 };
   assert.equal(driver.onKeyDown({ key: "k" }, doc).pending, true);
-  const result = driver.onKeyDown({ key: "h" }, doc);
-  assert.equal(result.handled, false);
-  assert.equal(result.flushPending, "k");
+  assert.equal(driver.onKeyDown({ key: "h" }, doc).pending, true);
+  const result = driver.onKeyDown({ key: "a" }, doc);
+  assert.equal(result.text, "aಖc");
   driver.reset();
   const direct = new BarahaPhoneticDriver({ mappings: { ka: "ಕ" } });
   direct.onKeyDown({ key: "k" }, doc);
