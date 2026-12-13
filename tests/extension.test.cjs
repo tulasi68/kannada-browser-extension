@@ -14,13 +14,16 @@ const entries = tuples.map(tuple => ({
   notes: tuple[3] || [], ambiguous: Boolean(tuple[4])
 }));
 
-test("generated bundle identifies the KannadaWords master vocabulary and all shards", () => {
+test("generated bundle identifies both canonical KannadaWords vocabulary sources", () => {
   assert.equal(index.sourceRepository, "tulasi68/Kannadawords");
-  assert.equal(index.sourcePath, "MergedMasterCopy_10000.csv");
-  assert.match(index.sourceBlobSha, /^[a-f0-9]{40}$/u);
+  assert.deepEqual(index.sourcePaths, ["master-vocabulary.json", "newspaper-vocabulary.json"]);
+  assert.match(index.sourceBlobShas.master, /^[a-f0-9]{40}$/u);
+  assert.match(index.sourceBlobShas.newspaper, /^[a-f0-9]{40}$/u);
+  assert.ok(index.stats.masterEntries >= 8865);
+  assert.ok(index.stats.newspaperEntries >= 651);
+  assert.equal(index.stats.sourceEntries, index.stats.masterEntries + index.stats.newspaperEntries);
   assert.equal(entries.length, index.stats.uniqueForms);
-  assert.equal(index.stats.sourceRows, 9762);
-  assert.equal(index.shards.length, 8);
+  assert.equal(index.shards.length, Math.ceil(entries.length / 1000));
 });
 
 test("Markdown importer preserves blank alternative cells and notes", () => {
