@@ -14,7 +14,8 @@ const fixtureProfile = {
     { legacy: "K", unicode: "ಕ", kind: "consonant" },
     { legacy: "aa", unicode: "ಾ", kind: "matra" },
     { legacy: "i", unicode: "ಿ", kind: "matra" },
-    { legacy: "e", unicode: "ೆ", kind: "matra" }
+    { legacy: "e", unicode: "ೆ", kind: "matra" },
+    { legacy: "A", unicode: "ಾ", kind: "matra" }
   ],
   sequenceRules: [
     { id: "test-o-matra", from: ["ೆ", "ಾ"], to: ["ೊ"] }
@@ -38,8 +39,8 @@ test("profile rejects duplicate legacy sequences instead of silently overwriting
 test("legacy conversion applies declared split-matra rules and round-trips", () => {
   assert.equal(nudiAsciiToUnicode("Kaa", fixtureProfile), "ಕಾ");
   assert.equal(nudiAsciiToUnicode("Ki", fixtureProfile), "ಕಿ");
-  assert.equal(nudiAsciiToUnicode("Kea", fixtureProfile), "ಕೋ");
-  assert.equal(unicodeToNudiAscii("ಕೋ", fixtureProfile), "Kea");
+  assert.equal(nudiAsciiToUnicode("KeA", fixtureProfile), "ಕೋ");
+  assert.equal(unicodeToNudiAscii("ಕೋ", fixtureProfile), "KeA");
   assert.throws(() => nudiAsciiToUnicode("Kaa"), /profile is required/u);
 });
 
