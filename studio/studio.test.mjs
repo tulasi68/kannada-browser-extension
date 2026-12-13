@@ -13,12 +13,14 @@ test("standalone studio is separate from the browser extension entry point", () 
   assert.match(html, /Baraha \(pass-through\)/u);
   assert.match(html, /trie_converter\.js/u);
   assert.match(html, /app\.js/u);
+  assert.match(html, /proofreader\.js/u);
 });
 
 test("studio uses the canonical repository vocabulary shards, not Gemini CSV imports", () => {
   const app = read("studio/app.js");
   assert.match(app, /fetch\("\.\.\/vocabulary\.json"\)/u);
   assert.match(app, /index\.shards\.map/u);
+  assert.match(app, /new KannadaProofreader\(entries\)/u);
   assert.match(app, /lookupExact\(surface\)/u);
   assert.doesNotMatch(app, /accha_kannada_expansion_batch1_300|vocabulary\.csv/u);
 });
@@ -39,5 +41,14 @@ test("legacy export options stay disabled until verified profiles exist", () => 
 test("studio does not auto-apply vocabulary suggestions", () => {
   const app = read("studio/app.js");
   assert.match(app, /button\.addEventListener\("click", \(\) => replaceIssue\(issue, option\)\)/u);
+  assert.doesNotMatch(app, /replaceIssue\(issue, issue\.options\[0\]\)/u);
+});
+
+test("proofreading stays suggestion-only and grammar is not claimed as active", () => {
+  const html = read("studio/index.html");
+  const app = read("studio/app.js");
+  assert.match(html, /value="suggest" selected/u);
+  assert.match(html, /ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ ಮುಂದಿನ ಹಂತದಲ್ಲಿ/u);
+  assert.match(app, /proofreader\.check\(text\)/u);
   assert.doesNotMatch(app, /replaceIssue\(issue, issue\.options\[0\]\)/u);
 });
