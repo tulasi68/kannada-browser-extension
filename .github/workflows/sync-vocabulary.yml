@@ -1,0 +1,39 @@
+name: Sync KannadaWords vocabulary
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-kannadawords-vocabulary
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out extension
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Rebuild vocabulary from canonical KannadaWords sources
+        run: npm run build:vocabulary
+      - name: Run regression tests
+        run: npm test
+      - name: Commit updated vocabulary bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vocabulary.json vocabulary-*.json root-candidates.json
+          if git diff --cached --quiet; then
+            echo "Vocabulary bundle is already current."
+          else
+            git commit -m "Sync latest KannadaWords vocabulary"
+            git push
+          fi
