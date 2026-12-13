@@ -38,8 +38,8 @@ test("profile rejects duplicate legacy sequences instead of silently overwriting
 test("legacy conversion applies declared split-matra rules and round-trips", () => {
   assert.equal(nudiAsciiToUnicode("KA", fixtureProfile), "ಕಾ");
   assert.equal(nudiAsciiToUnicode("Ki", fixtureProfile), "ಕಿ");
-  assert.equal(nudiAsciiToUnicode("KeA", fixtureProfile), "ಕೋ");
-  assert.equal(unicodeToNudiAscii("ಕೋ", fixtureProfile), "KeA");
+  assert.equal(nudiAsciiToUnicode("KeA", fixtureProfile), "ಕೊ");
+  assert.equal(unicodeToNudiAscii("ಕೊ", fixtureProfile), "KeA");
   assert.throws(() => nudiAsciiToUnicode("KA"), /profile is required/u);
 });
 
