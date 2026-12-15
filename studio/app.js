@@ -172,12 +172,12 @@
   function renderGrammarReview() {
     if (!grammarReviewList) return;
     grammarReviewList.replaceChildren();
-    if (!grammarReviewer || grammarReviewer.ruleCount === 0) {
-      grammarReviewList.textContent = "ಇನ್ನೂ ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ವ್ಯಾಕರಣ ನಿಯಮಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ. ಆದ್ದರಿಂದ ಊಹೆಯ ಆಧಾರದ ಮೇಲೆ ಯಾವುದೇ ವ್ಯಾಕರಣ ತಿದ್ದುಪಡಿ ಸೂಚಿಸುವುದಿಲ್ಲ.";
+    if (!grammarReviewer || (grammarReviewer.ruleCount === 0 && grammarReviewer.candidateCount === 0)) {
+      grammarReviewList.textContent = "ಇನ್ನೂ ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ವ್ಯಾಕರಣ ನಿಯಮಗಳು ಅಥವಾ ವಾಕ್ಯ-ನಿರ್ದಿಷ್ಟ ಸಂಪಾದಕೀಯ ಸಲಹೆಗಳಿಲ್ಲ. ಊಹೆಯ ಆಧಾರದ ಮೇಲೆ ತಿದ್ದುಪಡಿ ಸೂಚಿಸುವುದಿಲ್ಲ.";
       return;
     }
     if (!grammarIssues.length) {
-      grammarReviewList.textContent = "ಈ ಬರಹದಲ್ಲಿ ದಾಖಲಾಗಿರುವ ಪರಿಶೀಲಿತ ಪೂರ್ಣ-ವಾಕ್ಯ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವ ವಾಕ್ಯಗಳಿಲ್ಲ.";
+      grammarReviewList.textContent = "ಈ ಬರಹದಲ್ಲಿ ದಾಖಲಾಗಿರುವ ಪೂರ್ಣ-ವಾಕ್ಯ ನಿಯಮ ಅಥವಾ ಸಂಪಾದಕೀಯ ಸಲಹೆಗೆ ಹೊಂದುವ ವಾಕ್ಯಗಳಿಲ್ಲ.";
       return;
     }
     for (let index = 0; index < grammarIssues.length; index++) {
