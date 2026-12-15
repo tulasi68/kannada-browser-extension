@@ -60,7 +60,7 @@ test("spelling and grammar are separate, suggestion-only review engines", () => 
   const app = read("studio/app.js");
   assert.match(html, /value="suggest" selected/u);
   assert.match(html, /ಕನ್ನಡ ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ/u);
-  assert.match(app, /proofreader\.check\(text\)/u);
+  assert.match(app, /proofreader\.check\(text, \\{ includeMorphology: true \\}\)/u);
   assert.match(app, /grammarReviewer\.check\(text\)/u);
   assert.match(app, /data-grammar-accept/u);
   assert.doesNotMatch(app, /replaceIssue\(issue, issue\.options\[0\]\)/u);
@@ -266,7 +266,7 @@ test("phonetic input remains opt-in and does not replace the existing input mode
   assert.match(html, /value="baraha"/u);
   assert.match(html, /value="baraha-phonetic"/u);
   assert.match(app, /new AccagannadaTrie\(\)/u);
-  assert.match(app, /proofreader\.check\(text\)/u);
+  assert.match(app, /proofreader\.check\(text, \\{ includeMorphology: true \\}\)/u);
   assert.match(app, /grammarReviewer\.check\(text\)/u);
   assert.match(worker, /baraha-transliteration\.js/u);
 });
