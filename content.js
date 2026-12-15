@@ -1,14 +1,15 @@
-// Automatic, exact-word Kannada writing assistance for editable fields only.
+// Automatic Kannada writing assistance for editable fields (native alternatives + reviewed proofreader).
 (() => {
   "use strict";
-  if (window.__kannadaWordsWritingAssistantV8) return;
-  window.__kannadaWordsWritingAssistantV8 = true;
+  if (window.__kannadaWordsWritingAssistantV9) return;
+  window.__kannadaWordsWritingAssistantV9 = true;
 
   const trie = new AccagannadaTrie();
+  let proofreader = null;
   let enabled = true;
   let ready = false;
   let activeTarget = null;
-  let currentSuggestions = null;
+  let currentFinding = null;
   let scanTimer = null;
 
   const host = document.createElement("div");
@@ -20,8 +21,11 @@
     ".kw-layer { position: fixed; inset: 0; pointer-events: none; }",
     ".kw-mirror { position: fixed; visibility: hidden; pointer-events: none; margin: 0; color: transparent; background: transparent; overflow: hidden; white-space: pre-wrap; }",
     ".kw-mark { position: fixed; display: block; box-sizing: border-box; margin: 0; padding: 0; min-width: 2px; border: 0; border-bottom: 1.5px dotted #b71c1c; border-radius: 0; background: transparent; color: transparent; cursor: pointer; pointer-events: auto; appearance: none; -webkit-appearance: none; }",
+    ".kw-mark[data-kind='spelling'] { border-bottom: 2px wavy #d93025; }",
+    ".kw-mark[data-kind='morphology'] { border-bottom: 1.5px dashed #0b57d0; }",
+    ".kw-mark[data-kind='grammar'] { border-bottom: 2px double #b06000; }",
     ".kw-mark:hover { background: rgba(255, 215, 0, .16); }",
-    ".kw-panel { position: fixed; width: min(320px, calc(100vw - 20px)); max-height: min(360px, calc(100vh - 20px)); overflow: auto; box-sizing: border-box; padding: 12px; font: 13px/1.45 system-ui, 'Noto Sans Kannada', sans-serif; color: #202124; background: #fff; border: 1px solid #dadce0; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); pointer-events: auto; }",
+    ".kw-panel { position: fixed; width: min(340px, calc(100vw - 20px)); max-height: min(380px, calc(100vh - 20px)); overflow: auto; box-sizing: border-box; padding: 12px; font: 13px/1.45 system-ui, 'Noto Sans Kannada', sans-serif; color: #202124; background: #fff; border: 1px solid #dadce0; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); pointer-events: auto; }",
     ".kw-panel[hidden] { display: none !important; }",
     ".kw-panel button { font: inherit; cursor: pointer; border-radius: 7px; }",
     ".kw-heading { font-weight: 700; margin: 0 0 4px; font-size: 14px; }",
@@ -38,7 +42,7 @@
   panel.className = "kw-panel";
   panel.hidden = true;
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "Native Kannada alternatives");
+  panel.setAttribute("aria-label", "Kannada writing suggestions");
   shadow.append(style, layer, panel);
 
   function mount() {
@@ -52,7 +56,7 @@
   function hidePanel() {
     panel.hidden = true;
     activeTarget = null;
-    currentSuggestions = null;
+    currentFinding = null;
   }
 
   function isTextControl(element) {
@@ -71,44 +75,82 @@
       && (isTextControl(element) || element.isContentEditable));
   }
 
+  function hasLegacyByteRange(text) {
+    return /[\u0080-\u00FF]/u.test(String(text || "")) && !/[\u0C80-\u0CFF]/u.test(String(text || ""));
+  }
+
   function tokenMatches(text) {
     const found = [];
     const expression = /[\p{L}\p{M}\p{N}\u200c\u200d]+/gu;
     let match;
     while ((match = expression.exec(text)) !== null) {
-      const suggestions = trie.getSuggestions(match[0]);
+      const word = match[0];
+      const start = match.index;
+      const end = start + word.length;
+      const suggestions = trie.getSuggestions(word);
       if (suggestions && suggestions.options.length) {
-        found.push({ word: match[0], start: match.index, end: match.index + match[0].length, suggestions });
+        found.push({
+          word,
+          start,
+          end,
+          kind: "native",
+          ambiguous: suggestions.ambiguous,
+          options: suggestions.options,
+          notes: suggestions.notes,
+          canApply: true
+        });
       }
     }
+
+    if (proofreader) {
+      const pfFindings = proofreader.check(text, { includeMorphology: true });
+      for (const item of pfFindings) {
+        const opts = Array.isArray(item.suggestions) && item.suggestions.length
+          ? item.suggestions
+          : (item.suggestion ? [item.suggestion] : []);
+        const canApply = item.type === "spelling" && item.kind === "reviewed" && opts.length > 0;
+        found.push({
+          word: item.surface,
+          start: item.start,
+          end: item.end,
+          kind: item.type || "grammar",
+          ambiguous: item.confidence !== "editorially-reviewed",
+          options: opts,
+          notes: [item.confidence, item.message].filter(Boolean),
+          canApply
+        });
+      }
+    }
+
     return found;
   }
 
-  function addMarker(rect, target, word, suggestions) {
+  function addMarker(rect, target, finding) {
     if (!rect || rect.width <= 0 || rect.height <= 0) return;
     const marker = document.createElement("button");
     marker.type = "button";
     marker.className = "kw-mark";
+    marker.dataset.kind = finding.kind || "native";
     marker.style.left = rect.left + "px";
     marker.style.top = Math.max(0, rect.top) + "px";
     marker.style.width = Math.max(2, rect.width) + "px";
     marker.style.height = Math.max(5, rect.height) + "px";
-    marker.setAttribute("aria-label", "ಪರ್ಯಾಯ ಪದಗಳು: " + word);
-    marker.title = "ಪರ್ಯಾಯ ಪದಗಳು: " + word;
+    marker.setAttribute("aria-label", "ಪರ್ಯಾಯ/ತಿದ್ದುಪಡಿ: " + finding.word);
+    marker.title = "ಪರ್ಯಾಯ/ತಿದ್ದುಪಡಿ: " + finding.word;
     marker.addEventListener("mousedown", event => event.preventDefault());
     marker.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
       activeTarget = target;
-      currentSuggestions = suggestions;
-      openPanel(rect, word);
+      currentFinding = finding;
+      openPanel(rect, finding.word);
     });
     layer.appendChild(marker);
   }
 
   function addControlMarkers(element) {
     const value = element.value || "";
-    if (!value) return;
+    if (!value || hasLegacyByteRange(value)) return;
     const rect = element.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
@@ -137,18 +179,19 @@
     mirror.style.pointerEvents = "none";
 
     const matches = tokenMatches(value);
+    if (!matches.length) return;
     const spans = [];
     let cursor = 0;
     for (const item of matches) {
+      if (item.start < cursor) continue;
       if (item.start > cursor) mirror.appendChild(document.createTextNode(value.slice(cursor, item.start)));
       const span = document.createElement("span");
-      span.textContent = item.word;
+      span.textContent = value.slice(item.start, item.end);
       mirror.appendChild(span);
       spans.push({ span, item });
       cursor = item.end;
     }
     if (cursor < value.length) mirror.appendChild(document.createTextNode(value.slice(cursor)));
-    if (!matches.length) return;
 
     layer.appendChild(mirror);
     mirror.scrollTop = element.scrollTop;
@@ -160,7 +203,7 @@
       for (const lineRect of range.getClientRects()) {
         addMarker(lineRect, {
           kind: "control", element, start: item.start, end: item.end, text: item.word
-        }, item.word, item.suggestions);
+        }, item);
       }
     }
   }
@@ -180,6 +223,7 @@
 
     for (const node of nodes) {
       const text = node.nodeValue;
+      if (hasLegacyByteRange(text)) continue;
       for (const item of tokenMatches(text)) {
         const range = document.createRange();
         range.setStart(node, item.start);
@@ -188,7 +232,7 @@
           kind: "range", element, range: range.cloneRange(), text: item.word
         };
         for (const rect of range.getClientRects()) {
-          addMarker(rect, target, item.word, item.suggestions);
+          addMarker(rect, target, item);
         }
       }
     }
@@ -217,9 +261,9 @@
   }
 
   function positionPanel(rect) {
-    const width = Math.min(320, window.innerWidth - 20);
+    const width = Math.min(340, window.innerWidth - 20);
     const left = Math.max(10, Math.min(window.innerWidth - width - 10, rect.left));
-    const estimatedHeight = Math.min(300, window.innerHeight - 20);
+    const estimatedHeight = Math.min(320, window.innerHeight - 20);
     let top = rect.bottom + 8;
     if (top + estimatedHeight > window.innerHeight - 10) top = Math.max(10, rect.top - estimatedHeight - 8);
     panel.style.left = left + "px";
@@ -237,28 +281,45 @@
 
     const heading = document.createElement("p");
     heading.className = "kw-heading";
-    heading.textContent = currentSuggestions.ambiguous
-      ? "ಪರಿಶೀಲಿಸಬೇಕಾದ ಪರ್ಯಾಯಗಳು" : "ನಿಘಂಟಿನಲ್ಲಿರುವ ಪರ್ಯಾಯಗಳು";
+    const kindLabel = currentFinding.kind === "spelling"
+      ? "ಕಾಗುಣಿತ ತಿದ್ದುಪಡಿ"
+      : currentFinding.kind === "morphology"
+        ? "ರೂಪವಿಜ್ಞಾನ (ಪರಿಶೀಲನೆ)"
+        : currentFinding.kind === "grammar"
+          ? "ವ್ಯಾಕರಣ ಸೂಚನೆ"
+          : (currentFinding.ambiguous ? "ಪರಿಶೀಲಿಸಬೇಕಾದ ಪರ್ಯಾಯಗಳು" : "ನಿಘಂಟಿನಲ್ಲಿರುವ ಪರ್ಯಾಯಗಳು");
+    heading.textContent = kindLabel;
+
     const original = document.createElement("p");
     original.className = "kw-original";
     original.textContent = "ಪದ: " + word;
     const options = document.createElement("div");
     options.className = "kw-options";
 
-    for (const candidate of currentSuggestions.options) {
+    for (const candidate of currentFinding.options || []) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "kw-option";
       button.textContent = candidate;
       button.addEventListener("mousedown", event => event.preventDefault());
-      button.addEventListener("click", () => applyReplacement(candidate));
+      if (currentFinding.canApply) {
+        button.addEventListener("click", () => applyReplacement(candidate));
+      } else {
+        button.addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(candidate).catch(() => {});
+          }
+          hidePanel();
+        });
+      }
       options.appendChild(button);
     }
+
     panel.append(close, heading, original, options);
-    if (currentSuggestions.notes.length) {
+    if (currentFinding.notes && currentFinding.notes.length) {
       const note = document.createElement("p");
       note.className = "kw-note";
-      note.textContent = currentSuggestions.notes.join(" · ");
+      note.textContent = currentFinding.notes.join(" · ");
       panel.appendChild(note);
     }
     positionPanel(rect);
@@ -318,7 +379,7 @@
 
   chrome.storage.local.get({ isEnabled: true }, settings => {
     enabled = settings.isEnabled !== false;
-    fetch(chrome.runtime.getURL("vocabulary.json"))
+    const vocabPromise = fetch(chrome.runtime.getURL("vocabulary.json"))
       .then(response => {
         if (!response.ok) throw new Error("Vocabulary index could not be loaded");
         return response.json();
@@ -329,8 +390,18 @@
           return response.json();
         })
       )))
-      .then(shards => {
-        trie.loadDictionary({ entries: shards.flat() });
+      .then(shards => shards.flat());
+
+    const rulesPromise = fetch(chrome.runtime.getURL("morphology-rules.json"))
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null);
+
+    Promise.all([vocabPromise, rulesPromise])
+      .then(([entries, rules]) => {
+        trie.loadDictionary({ entries });
+        if (typeof KannadaProofreader === "function") {
+          proofreader = new KannadaProofreader(entries, null, rules || {});
+        }
         ready = true;
         scheduleScan();
       })
