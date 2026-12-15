@@ -4,7 +4,7 @@
   "use strict";
   const normalize = value => String(value == null ? "" : value).normalize("NFC").trim().replace(/\s+/gu, " ");
   const hasKannada = value => /[\u0C80-\u0CFF]/u.test(value);
-  const isClosingQuote = char => "’”"'»)]}".includes(char);
+  const isClosingQuote = char => ["’", "”", String.fromCharCode(34), String.fromCharCode(39), "»", ")", "]", "}"].includes(char);
 
   function sentenceRanges(input) {
     const ranges = [];
