@@ -42,9 +42,14 @@
     }));
     trie = new AccagannadaTrie();
     trie.loadDictionary({ entries });
-    const spellingResponse = await fetch("./spelling-data.json");
-    if (!spellingResponse.ok) throw new Error("Reviewed spelling data could not be loaded.");
-    const spellingData = await spellingResponse.json();
+    let spellingData = {};
+    try {
+      const spellingResponse = await fetch("./spelling-data.json");
+      if (spellingResponse.ok) spellingData = await spellingResponse.json();
+      else status.textContent = "ಕಾಗುಣಿತದ ಪರಿಶೀಲಿತ ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ — ಪದಗಳ ಆಯ್ಕೆಗಳು ಮುಂದುವರಿಯುತ್ತವೆ";
+    } catch {
+      status.textContent = "ಕಾಗುಣಿತದ ಪರಿಶೀಲಿತ ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ — ಪದಗಳ ಆಯ್ಕೆಗಳು ಮುಂದುವರಿಯುತ್ತವೆ";
+    }
     proofreader = new KannadaProofreader(entries, spellingData);
     for (const key of trie.entries.keys()) maxPhraseWords = Math.max(maxPhraseWords, key.split(/\s+/u).length);
     status.textContent = entries.length.toLocaleString() + " ಪದರೂಪಗಳು ಸಿದ್ಧ";
