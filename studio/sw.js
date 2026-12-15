@@ -1,4 +1,4 @@
-const CACHE_NAME = "accha-kannada-studio-v5";
+const CACHE_NAME = "accha-kannada-studio-v6";
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -6,7 +6,7 @@ self.addEventListener("install", event => {
     await cache.add(indexUrl.href);
     const response = await cache.match(indexUrl.href);
     const index = await response.json();
-    const files = ["./", "./index.html", "./styles.css", "./app.js", "./proofreader.js", "./spelling-data.json", "./grammar-review.js", "./grammar-data.json", "../trie_converter.js", ...index.shards.map(name => "../" + name)];
+    const files = ["./", "./index.html", "./styles.css", "./app.js", "./proofreader.js", "./spelling-data.json", "./grammar-review.js", "./grammar-data.json", "./baraha-transliteration.js", "../trie_converter.js", ...index.shards.map(name => "../" + name)];
     await cache.addAll(files.map(path => new URL(path, self.registration.scope).href));
     await self.skipWaiting();
   })());

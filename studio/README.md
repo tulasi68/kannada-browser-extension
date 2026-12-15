@@ -22,6 +22,16 @@ The editor accepts Unicode text from the operating system Kannada keyboard/IME, 
 
 Built-in KGP and Baraha phonetic synthesis are not enabled in this first studio release: the mappings and editor transaction semantics still require verification. Likewise, legacy Nudi and Baraha font-encoding import/export remain disabled until authoritative, verified profiles and round-trip fixtures exist. ASCII or legacy-font text is never guessed to be Unicode.
 
+
+## Baraha-style English-to-Kannada typing (initial milestone)
+
+- Select **Baraha-style English → Kannada typing** in the input-method selector to type Kannada phonetically with English letters.
+- The first milestone supports common consonant/vowel sequences and a small reviewed set of frequent word forms (for example, `namma` → `ನಮ್ಮ`, `kannada` → `ಕನ್ನಡ`, `nanna hesaru` → `ನನ್ನ ಹೆಸರು`, and `bharatada` → `ಭಾರತದ`).
+- Typing a space commits the current phonetic word. Backspace edits the active Roman input buffer. Pasting Unicode Kannada remains supported.
+- This is a **Baraha-style starter transliterator**, not a claim of complete compatibility with the commercial Baraha keyboard layout or every Baraha spelling convention. The mappings will be expanded only with tested examples.
+- The transliterator lives in its own `baraha-transliteration.js` module. The vocabulary trie, spelling reviewer, grammar reviewer and their data are not modified by this feature.
+- The existing System/OS IME, Nudi pass-through and Baraha Unicode pass-through modes remain available. The new mode is opt-in.
+
 ## Vocabulary and suggestions
 
 - Loads the existing `vocabulary.json` index and its exact shard files from the repository root.

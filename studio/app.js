@@ -280,6 +280,62 @@
     }
   }
 
+  let romanBuffer = null;
+  function handlePhoneticInput(event) {
+    if (mode.value !== "baraha-phonetic" || composing || event.isComposing) return;
+    if (editor.selectionStart !== editor.selectionEnd) {
+      romanBuffer = null;
+      return;
+    }
+    if (event.inputType === "deleteContentBackward" && romanBuffer) {
+      event.preventDefault();
+      romanBuffer.raw = romanBuffer.raw.slice(0, -1);
+      const converted = BarahaKannadaTransliterator.transliterateWord(romanBuffer.raw);
+      editor.setRangeText(converted, romanBuffer.start, romanBuffer.end, "end");
+      romanBuffer.end = romanBuffer.start + converted.length;
+      if (!romanBuffer.raw) romanBuffer = null;
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    if (event.inputType !== "insertText" || typeof event.data !== "string") {
+      romanBuffer = null;
+      return;
+    }
+    const value = event.data;
+    if (/^[A-Za-z]+$/u.test(value)) {
+      event.preventDefault();
+      const caret = editor.selectionStart;
+      if (!romanBuffer || caret !== romanBuffer.end) {
+        const before = editor.value.slice(0, caret);
+        const match = before.match(/[A-Za-z]+$/u);
+        if (match) {
+          const raw = match[0];
+          romanBuffer = { raw, start: caret - raw.length, end: caret };
+        } else romanBuffer = { raw: "", start: caret, end: caret };
+      }
+      romanBuffer.raw += value;
+      const converted = BarahaKannadaTransliterator.transliterateWord(romanBuffer.raw);
+      editor.setRangeText(converted, romanBuffer.start, romanBuffer.end, "end");
+      romanBuffer.end = romanBuffer.start + converted.length;
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    if (value === " " && romanBuffer) {
+      event.preventDefault();
+      editor.setRangeText(" ", romanBuffer.start + (editor.value.slice(romanBuffer.start, romanBuffer.end).length), romanBuffer.end, "end");
+      romanBuffer = null;
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    romanBuffer = null;
+  }
+
+  editor.addEventListener("beforeinput", handlePhoneticInput);
+  editor.addEventListener("click", () => { romanBuffer = null; });
+  editor.addEventListener("keyup", event => {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) romanBuffer = null;
+  });
+
   editor.addEventListener("compositionstart", () => { composing = true; status.textContent = "ಕನ್ನಡ ಒಳಬರಹ ನಡೆಯುತ್ತಿದೆ…"; });
   editor.addEventListener("compositionend", () => { composing = false; normalizeEditor(); refresh(); status.textContent = "Unicode ಬರಹ ಸಿದ್ಧ"; });
   editor.addEventListener("input", () => {
@@ -345,7 +401,13 @@
     status.textContent = "ವ್ಯಾಕರಣದ ಸಲಹೆಯನ್ನು ನೀವು ಒಪ್ಪಿಕೊಂಡಿದ್ದೀರಿ";
   });
   mode.addEventListener("change", () => {
-    const labels = { system:"System / OS IME", nudi:"Nudi pass-through", baraha:"Baraha pass-through" };
+    romanBuffer = null;
+    const labels = {
+      system:"System / OS Kannada IME",
+      nudi:"Nudi Unicode pass-through",
+      baraha:"Baraha Unicode pass-through",
+      "baraha-phonetic":"Baraha-style English-to-Kannada typing"
+    };
     status.textContent = labels[mode.value] + " ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ";
   });
   document.getElementById("copyButton").addEventListener("click", async () => {
