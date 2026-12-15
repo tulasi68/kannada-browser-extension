@@ -12,7 +12,7 @@ test("standalone studio is separate from the browser extension entry point", () 
   assert.match(html, /ತಿರುಳು \(Tirulu\)/u);
   assert.match(html, /ನಿಮ್ಮ ನುಡಿಗೆ ಕನ್ನಡದ ತಿರುಳು/u);
   assert.match(html, /ಅಚ್ಚ ಕನ್ನಡ ಬರಹಮನೆ/u);
-  assert.match(html, /Tirulu — ನಿಮ್ಮ ನುಡಿಗೆ ಕನ್ನಡದ ತಿರುಳು/u);
+  assert.match(html, /Tirulu\) — ನಿಮ್ಮ ನುಡಿಗೆ ಕನ್ನಡದ ತಿರುಳು/u);
   assert.match(html, /Nudi \(pass-through\)/u);
   assert.match(html, /Baraha \(Unicode pass-through\)/u);
   assert.match(html, /baraha-phonetic/u);
