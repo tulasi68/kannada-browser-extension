@@ -2,8 +2,8 @@
 // Approved rules and clearly labelled editorial candidates are exact full-sentence matches only.
 (function (root) {
   "use strict";
-  const normalize = value => String(value == null ? "" : value).normalize("NFC").trim().replace(/\\s+/gu, " ");
-  const hasKannada = value => /[\\u0C80-\\u0CFF]/u.test(value);
+  const normalize = value => String(value == null ? "" : value).normalize("NFC").trim().replace(/\s+/gu, " ");
+  const hasKannada = value => /[\u0C80-\u0CFF]/u.test(value);
 
   class KannadaGrammarReviewer {
     constructor(data) {
