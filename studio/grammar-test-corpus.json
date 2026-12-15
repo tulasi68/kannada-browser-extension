@@ -167,6 +167,73 @@
         "Do not flag colloquial or publication-specific accepted spellings solely because they differ from this candidate.",
         "Do not apply this sentence-specific correction to similar but non-identical sentences."
       ]
+    },
+    {
+      "id": "user-submission-003",
+      "status": "editorial_review_required",
+      "source": "User-supplied conversational Kannada sentence; intended meaning clarified in conversation.",
+      "original": "ನಾನು ದಕ್ಷಣದ ಕಡೆ ಹೋಗತ್ತಿದ್ದೆ ಎಂದ ಹಳಿದ್ದೆನಲ್ಲ, ಗತ್ತಾ? ಯಕೆ ಹಿಂದಕ್ಕೆ ಹಗಬೇಕ?",
+      "normalizedOriginal": "ನಾನು ದಕ್ಷಣದ ಕಡೆ ಹೋಗತ್ತಿದ್ದೆ ಎಂದ ಹಳಿದ್ದೆನಲ್ಲ, ಗತ್ತಾ? ಯಕೆ ಹಿಂದಕ್ಕೆ ಹಗಬೇಕ?",
+      "proposedCorrection": "ನಾನು ದಕ್ಷಿಣದ ಕಡೆ ಹೋಗುತ್ತಿದ್ದೆ ಎಂದು ಹೇಳಿದ್ದೆನಲ್ಲ, ಗೊತ್ತಾ? ಯಾಕೆ ಹಿಂದಕ್ಕೆ ಹೋಗಬೇಕು?",
+      "correctionStatus": "candidate_not_approved",
+      "meaningNote": "Intended meaning: 'I was going towards the south; I had told you that, didn't I? Why should I go back?' The correction preserves a conversational register. The choice between 'ಹೋಗುತ್ತಿದ್ದೆ' and colloquial alternatives should be reviewed before treating it as a general rule.",
+      "annotations": [
+        {
+          "original": "ದಕ್ಷಣದ",
+          "candidate": "ದಕ್ಷಿಣದ",
+          "category": "spelling",
+          "note": "Likely orthographic typo for ದಕ್ಷಿಣದ."
+        },
+        {
+          "original": "ಹೋಗತ್ತಿದ್ದೆ",
+          "candidate": "ಹೋಗುತ್ತಿದ್ದೆ",
+          "category": "verb_morphology",
+          "note": "Candidate past-progressive form based on the stated meaning; not a global suffix rule."
+        },
+        {
+          "original": "ಎಂದ",
+          "candidate": "ಎಂದು",
+          "category": "quotative_construction",
+          "note": "Quotative form expected in this reported-speech construction."
+        },
+        {
+          "original": "ಹಳಿದ್ದೆನಲ್ಲ",
+          "candidate": "ಹೇಳಿದ್ದೆನಲ್ಲ",
+          "category": "spelling_or_word_form",
+          "note": "Likely intended form; preserves the conversational tag."
+        },
+        {
+          "original": "ಗತ್ತಾ",
+          "candidate": "ಗೊತ್ತಾ",
+          "category": "spelling",
+          "note": "Likely missing vowel sign."
+        },
+        {
+          "original": "ಯಕೆ",
+          "candidate": "ಯಾಕೆ",
+          "category": "spelling",
+          "note": "Likely intended form."
+        },
+        {
+          "original": "ಹಗಬೇಕ",
+          "candidate": "ಹೋಗಬೇಕು",
+          "category": "verb_form",
+          "note": "Candidate form based on intended meaning."
+        }
+      ],
+      "negativeTestsRequired": [
+        "Do not globally rewrite ಎಂದ as ಎಂದು; both forms can occur in different grammatical contexts.",
+        "Do not globally rewrite colloquial verb forms without sentence context.",
+        "Preserve conversational particles such as ಗೊತ್ತಾ and ಅಲ್ಲ where they are intentional.",
+        "Do not convert a question about going back into a statement.",
+        "Do not treat this exact sentence candidate as a general grammar rule."
+      ],
+      "activationGate": [
+        "Keep as a user-specific candidate until reviewed by Kannada editors.",
+        "Add a correct conversational control with the same discourse particles.",
+        "Add a negative control containing a valid use of ಎಂದ.",
+        "Do not infer a universal verb suffix transformation from this example."
+      ]
     }
   ],
   "coveragePlan": [
