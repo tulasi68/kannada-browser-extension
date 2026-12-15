@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "title": "Real-world Kannada grammar review test corpus",
+  "policy": "User-submitted examples and editorial candidates for testing only. Nothing in this file is executable. Do not activate a grammar rule until the intended meaning, correction, register, and negative examples have been reviewed by Kannada editors.",
+  "cases": [
+    {
+      "id": "user-submission-001",
+      "status": "editorial_review_required",
+      "source": "Submitted by the Studio user as a sentence containing suspected Kannada errors.",
+      "original": "ನರೇಂದ್ರ ಮೋದಿ ಅವರಿಗ  ಹಿತಾಸಕ್ತಿಗಿಂತಲ;ಅಮೆರಿಕ ಅಧ್ಯಕ್ಷ ಡೊನಾಲ್ಡ್‌ \nಟ್ರಂಪ್‌ ಅವರೊಂದಿ ಫೋಟೊ ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದ ಹೆಚ್ಚಾದೆ ಎಂದ \nಆರೋಪಿಸಿದ್ದಾರೆ.",
+      "normalizedOriginal": "ನರೇಂದ್ರ ಮೋದಿ ಅವರಿಗ ಹಿತಾಸಕ್ತಿಗಿಂತಲ;ಅಮೆರಿಕ ಅಧ್ಯಕ್ಷ ಡೊನಾಲ್ಡ್‌ ಟ್ರಂಪ್‌ ಅವರೊಂದಿ ಫೋಟೊ ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದ ಹೆಚ್ಚಾದೆ ಎಂದ ಆರೋಪಿಸಿದ್ದಾರೆ.",
+      "proposedCorrection": "ನರೇಂದ್ರ ಮೋದಿ ಅವರಿಗೆ ಹಿತಾಸಕ್ತಿಗಿಂತಲೂ ಅಮೆರಿಕ ಅಧ್ಯಕ್ಷ ಡೊನಾಲ್ಡ್‌ ಟ್ರಂಪ್‌ ಅವರೊಂದಿಗೆ ಫೋಟೊ ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದೇ ಹೆಚ್ಚಾಯಿತು ಎಂದು ಆರೋಪಿಸಿದ್ದಾರೆ.",
+      "correctionStatus": "candidate_not_approved",
+      "meaningNote": "The intended comparison is not fully clear without the surrounding article. In particular, the possessor/beneficiary of 'ಹಿತಾಸಕ್ತಿ' and whether 'ದೇಶದ' is implied must be confirmed before final editorial approval.",
+      "annotations": [
+        {
+          "original": "ಅವರಿಗ",
+          "candidate": "ಅವರಿಗೆ",
+          "category": "case_or_inflection",
+          "note": "Likely dative form in this sentence; confirm intended syntactic role."
+        },
+        {
+          "original": "ಹಿತಾಸಕ್ತಿಗಿಂತಲ",
+          "candidate": "ಹಿತಾಸಕ್ತಿಗಿಂತಲೂ",
+          "category": "inflection_or_emphasis",
+          "note": "The comparative/emphatic ending appears incomplete; verify against intended construction."
+        },
+        {
+          "original": ";",
+          "candidate": " ",
+          "category": "punctuation",
+          "note": "A semicolon appears to interrupt the sentence."
+        },
+        {
+          "original": "ಅವರೊಂದಿ",
+          "candidate": "ಅವರೊಂದಿಗೆ",
+          "category": "postposition",
+          "note": "Likely intended postposition form."
+        },
+        {
+          "original": "ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದ",
+          "candidate": "ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದೇ",
+          "category": "emphasis_or_focus",
+          "note": "The emphatic clitic may be intended, but it depends on the sentence's focus."
+        },
+        {
+          "original": "ಹೆಚ್ಚಾದೆ",
+          "candidate": "ಹೆಚ್ಚಾಯಿತು",
+          "category": "verb_morphology",
+          "note": "Candidate finite verb form; confirm tense and intended predicate."
+        },
+        {
+          "original": "ಎಂದ",
+          "candidate": "ಎಂದು",
+          "category": "quotative_construction",
+          "note": "The quotative form is expected before ಆರೋಪಿಸಿದ್ದಾರೆ in this construction."
+        }
+      ],
+      "negativeTestsRequired": [
+        "Valid dative constructions using ಅವರಿಗೆ must not be flagged.",
+        "Valid comparative forms with ಹಿತಾಸಕ್ತಿಗಿಂತ and ಹಿತಾಸಕ್ತಿಗಿಂತಲೂ must be distinguished by context.",
+        "Valid postposition constructions using ಅವರೊಂದಿಗೆ must not be flagged.",
+        "Valid emphatic and non-emphatic infinitive constructions must not be conflated.",
+        "Valid finite past-tense forms ending in ಯಿತು/ಆಯಿತು must not be overgeneralized.",
+        "Quoted and reported-speech constructions must be tested in context."
+      ],
+      "activationGate": [
+        "Confirm the intended meaning using the source paragraph or author.",
+        "Have at least two Kannada language reviewers agree on the final sentence.",
+        "Record a reliable editorial or grammatical justification for each correction.",
+        "Add positive and negative fixtures before considering any exact-sentence rule.",
+        "Keep this case out of grammar-data.json until all review conditions are met."
+      ]
+    }
+  ]
+}
