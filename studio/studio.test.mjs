@@ -185,7 +185,7 @@ test("grammar reviewer exposes exact sentence candidates separately from approve
   assert.equal(findings[0].reviewStatus, "candidate");
   assert.equal(findings[0].surface, multiline);
   assert.equal(findings[0].suggestion, candidate.suggestion);
-  assert.equal(reviewer.check(candidate.sentence + " ಹೆಚ್ಚುವರಿ ಪದಗಳು").length, 0);
+  assert.equal(reviewer.check(candidate.sentence.replace(".", " ಹೆಚ್ಚುವರಿ ಪದಗಳು.")).length, 0);
 });
 
 test("candidate grammar suggestions require exact matches and remain distinct from approved rules", () => {
