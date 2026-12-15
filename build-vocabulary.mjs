@@ -11,7 +11,9 @@ const sourceFiles = [
 ];
 
 async function fetchResponse(url, label) {
-  const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+  const headers = { Accept: "application/vnd.github+json" };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const response = await fetch(url, { headers });
   if (!response.ok) throw new Error(`${label}: HTTP ${response.status} (${url})`);
   return response;
 }

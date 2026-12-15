@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "policy": "Only exact, editorially reviewed typo-to-correction pairs may produce spelling suggestions. Similarity to Accha Kannada vocabulary is not evidence of a spelling error.",
+  "knownWords": [
+    "ಮೋದಿ",
+    "ಎಂದು",
+    "ಅವರೇ",
+    "ನೀವು",
+    "ಅದು",
+    "ನಮ್ಮ"
+  ],
+  "corrections": []
+}

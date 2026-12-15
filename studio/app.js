@@ -42,7 +42,15 @@
     }));
     trie = new AccagannadaTrie();
     trie.loadDictionary({ entries });
-    proofreader = new KannadaProofreader(entries);
+    let spellingData = {};
+    try {
+      const spellingResponse = await fetch("./spelling-data.json");
+      if (spellingResponse.ok) spellingData = await spellingResponse.json();
+      else status.textContent = "ಕಾಗುಣಿತದ ಪರಿಶೀಲಿತ ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ — ಪದಗಳ ಆಯ್ಕೆಗಳು ಮುಂದುವರಿಯುತ್ತವೆ";
+    } catch {
+      status.textContent = "ಕಾಗುಣಿತದ ಪರಿಶೀಲಿತ ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ — ಪದಗಳ ಆಯ್ಕೆಗಳು ಮುಂದುವರಿಯುತ್ತವೆ";
+    }
+    proofreader = new KannadaProofreader(entries, spellingData);
     for (const key of trie.entries.keys()) maxPhraseWords = Math.max(maxPhraseWords, key.split(/\s+/u).length);
     status.textContent = entries.length.toLocaleString() + " ಪದರೂಪಗಳು ಸಿದ್ಧ";
     refresh();
@@ -127,7 +135,7 @@
       return;
     }
     if (!proofIssues.length) {
-      proofreadingList.textContent = "ಸ್ಪಷ್ಟವಾದ, ಒಂದೇ ಸಾಧ್ಯತೆಯ ಕಾಗುಣಿತ ಸೂಚನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಅಪರಿಚಿತ ಪದಗಳನ್ನು ತಪ್ಪು ಎಂದು ಗುರುತಿಸುವುದಿಲ್ಲ.";
+      proofreadingList.textContent = "ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ಕಾಗುಣಿತ ತಿದ್ದುಪಡಿ ಈ ಪದಗಳಲ್ಲಿ ಯಾವುದಕ್ಕೂ ದಾಖಲಾಗಿಲ್ಲ. ಅಪರಿಚಿತ ಪದಗಳನ್ನು ತಪ್ಪೆಂದು ಗುರುತಿಸುವುದಿಲ್ಲ.";
       return;
     }
     for (let index = 0; index < proofIssues.length; index++) {
@@ -136,7 +144,7 @@
       const description = document.createElement("div");
       const word = document.createElement("strong"); word.textContent = issue.surface;
       const suggestion = document.createElement("span"); suggestion.className = "proof-suggestion"; suggestion.textContent = " → " + issue.suggestion;
-      const note = document.createElement("small"); note.textContent = "ಸಂಭವನೀಯ ಕಾಗುಣಿತ · ಪರಿಶೀಲಿಸಿ";
+      const note = document.createElement("small"); note.textContent = "ಪರಿಶೀಲಿತ ಕಾಗುಣಿತ · ಪರಿಶೀಲಿಸಿ";
       description.append(word, suggestion, note);
       const actions = document.createElement("div"); actions.className = "proof-actions";
       const accept = document.createElement("button"); accept.type = "button"; accept.textContent = "ತಿದ್ದು"; accept.dataset.proofAccept = String(index);
