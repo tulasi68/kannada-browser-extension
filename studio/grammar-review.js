@@ -4,6 +4,29 @@
   "use strict";
   const normalize = value => String(value == null ? "" : value).normalize("NFC").trim().replace(/\s+/gu, " ");
   const hasKannada = value => /[\u0C80-\u0CFF]/u.test(value);
+  const isClosingQuote = char => "’”"'»)]}".includes(char);
+
+  function sentenceRanges(input) {
+    const ranges = [];
+    let start = 0;
+    let index = 0;
+    while (index < input.length) {
+      if (!".!?।॥".includes(input[index])) { index++; continue; }
+      let end = index + 1;
+      while (end < input.length && ".!?।॥".includes(input[end])) end++;
+      while (end < input.length && isClosingQuote(input[end])) end++;
+      let next = end;
+      while (next < input.length && /\s/u.test(input[next])) next++;
+      // A question/exclamation mark inside a quotation followed by a quotative
+      // marker (e.g. ‘...?’ ಎಂದು) belongs to the same containing sentence.
+      if (/^ಎಂದು/u.test(input.slice(next))) { index = end; continue; }
+      ranges.push([start, end]);
+      start = end;
+      index = end;
+    }
+    if (start < input.length) ranges.push([start, input.length]);
+    return ranges;
+  }
 
   class KannadaGrammarReviewer {
     constructor(data) {
@@ -43,14 +66,13 @@
     check(text) {
       const input = String(text == null ? "" : text).normalize("NFC");
       const findings = [];
-      const sentencePattern = /[^.!?।॥]+(?:[.!?।॥]+)?/gu;
-      let match;
-      while ((match = sentencePattern.exec(input)) !== null) {
-        const raw = match[0];
+      for (const [rangeStart, rangeEnd] of sentenceRanges(input)) {
+        const raw = input.slice(rangeStart, rangeEnd);
         const leading = raw.length - raw.trimStart().length;
         const trailing = raw.length - raw.trimEnd().length;
-        const start = match.index + leading;
-        const end = match.index + raw.length - trailing;
+        const start = rangeStart + leading;
+        const end = rangeEnd - trailing;
+        if (end <= start) continue;
         const surface = input.slice(start, end);
         const key = normalize(surface);
         const item = this.rules.get(key) || this.candidates.get(key);
