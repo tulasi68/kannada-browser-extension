@@ -177,7 +177,7 @@ test("grammar reviewer exposes exact sentence candidates separately from approve
   const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
   const reviewer = new Reviewer(data);
   assert.equal(reviewer.ruleCount, 0);
-  assert.equal(reviewer.candidateCount, 1);
+  assert.equal(reviewer.candidateCount, 2);
   const candidate = data.suggestions[0];
   const multiline = candidate.sentence.replace("ಟ್ರಂಪ್‌ ", "ಟ್ರಂಪ್‌ " + String.fromCharCode(10));
   const findings = reviewer.check(multiline);
