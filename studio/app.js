@@ -283,6 +283,10 @@
   let romanBuffer = null;
   function handlePhoneticInput(event) {
     if (mode.value !== "baraha-phonetic" || composing || event.isComposing) return;
+    if (editor.selectionStart !== editor.selectionEnd) {
+      romanBuffer = null;
+      return;
+    }
     if (event.inputType === "deleteContentBackward" && romanBuffer) {
       event.preventDefault();
       romanBuffer.raw = romanBuffer.raw.slice(0, -1);
