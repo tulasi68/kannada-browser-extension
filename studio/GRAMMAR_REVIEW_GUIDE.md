@@ -96,3 +96,8 @@ A user-specific candidate may be displayed before it qualifies as an approved gr
 - never be promoted to a general grammar rule without the full approval gate above.
 
 The initial candidate based on the user's sentence about Narendra Modi is provisional because “ದೇಶದ ಹಿತಾಸಕ್ತಿ” is inferred rather than present in the submitted text. Review it against the source paragraph before treating it as a verified correction.
+
+
+## Quoted questions and reported speech
+
+When a question mark occurs inside a quotation followed by “ಎಂದು”, the containing reporting sentence should be matched as one unit. A quoted question's person, tense and honorific form must not be changed without checking whether the speaker is directly addressing the person or referring to them in the third person.
