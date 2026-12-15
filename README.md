@@ -50,6 +50,7 @@ Unknown words and forms that are not exact vocabulary entries are left alone. Th
 
 - Chrome Manifest V3.
 - Local loading of the bundled KannadaWords vocabulary and shards.
+- Separate spelling review driven only by exact, editorially reviewed correction pairs; vocabulary similarity alone never marks a word as misspelled.
 - Exact-form lookup only; no suffix heuristics.
 - Automatic underlining in supported text inputs, textareas and contenteditable editors.
 - Click an underline to open an alternatives panel.
@@ -114,6 +115,7 @@ The test page contains a text input, textarea, contenteditable field and ordinar
 - content.js — editor detection, inline underlining, alternatives panel and explicit replacement.
 - trie_converter.js — exact vocabulary lookup.
 - vocabulary.json and vocabulary-*.json — local vocabulary index and shards, synced from both canonical KannadaWords vocabulary datasets.
+- studio/spelling-data.json — separately reviewed spelling corrections and protected common words; starts with no unverified correction pairs.
 - .github/workflows/sync-vocabulary.yml — daily and manually triggered vocabulary sync.
 - build-vocabulary.mjs — reproducible vocabulary build from KannadaWords.
 - tests/extension.test.cjs — vocabulary and integration regression tests.
