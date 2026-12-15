@@ -10,7 +10,9 @@ test("standalone studio is separate from the browser extension entry point", () 
   const html = read("studio/index.html");
   assert.match(html, /id="editor"/u);
   assert.match(html, /Nudi \(pass-through\)/u);
-  assert.match(html, /Baraha \(pass-through\)/u);
+  assert.match(html, /Baraha \(Unicode pass-through\)/u);
+  assert.match(html, /baraha-phonetic/u);
+  assert.match(html, /baraha-transliteration\\.js/u);
   assert.match(html, /trie_converter\.js/u);
   assert.match(html, /app\.js/u);
   assert.match(html, /proofreader\.js/u);
@@ -35,7 +37,7 @@ test("studio app and service worker parse as JavaScript", () => {
 
 test("service worker cache version is bumped so stale spelling assets are replaced", () => {
   const worker = read("studio/sw.js");
-  assert.match(worker, /accha-kannada-studio-v5/u);
+  assert.match(worker, /accha-kannada-studio-v6/u);
   assert.match(worker, /key !== CACHE_NAME.*caches\.delete\(key\)/u);
 });
 
@@ -240,4 +242,31 @@ test("first user-submitted grammar example is preserved as a non-executable edit
   const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
   const reviewer = new Reviewer(data);
   assert.equal(reviewer.check(example.normalizedOriginal).length, 0);
+});
+
+test("Baraha-style transliteration is isolated and covers the first common typing examples", () => {
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/baraha-transliteration.js"), sandbox);
+  const convert = sandbox.module.exports.transliterateWord;
+  assert.equal(convert("namma"), "ನಮ್ಮ");
+  assert.equal(convert("kannada"), "ಕನ್ನಡ");
+  assert.equal(convert("nanna"), "ನನ್ನ");
+  assert.equal(convert("hesaru"), "ಹೆಸರು");
+  assert.equal(convert("bharatada"), "ಭಾರತದ");
+  assert.equal(convert("bhavishya"), "ಭವಿಷ್ಯ");
+  assert.equal(convert("naadu"), "ನಾಡು");
+});
+
+test("phonetic input remains opt-in and does not replace the existing input modes or review engines", () => {
+  const html = read("studio/index.html");
+  const app = read("studio/app.js");
+  const worker = read("studio/sw.js");
+  assert.match(html, /value="system"/u);
+  assert.match(html, /value="nudi"/u);
+  assert.match(html, /value="baraha"/u);
+  assert.match(html, /value="baraha-phonetic"/u);
+  assert.match(app, /new AccagannadaTrie\(\)/u);
+  assert.match(app, /proofreader\.check\(text\)/u);
+  assert.match(app, /grammarReviewer\.check\(text\)/u);
+  assert.match(worker, /baraha-transliteration\.js/u);
 });
