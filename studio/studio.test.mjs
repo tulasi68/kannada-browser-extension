@@ -41,7 +41,7 @@ test("studio app and service worker parse as JavaScript", () => {
 
 test("service worker cache version is bumped so stale spelling assets are replaced", () => {
   const worker = read("studio/sw.js");
-  assert.match(worker, /accha-kannada-studio-v7/u);
+  assert.match(worker, /accha-kannada-studio-v8/u);
   assert.match(worker, /key !== CACHE_NAME.*caches\.delete\(key\)/u);
 });
 
@@ -269,9 +269,31 @@ test("phonetic input remains opt-in and does not replace the existing input mode
   assert.match(html, /value="nudi"/u);
   assert.match(html, /value="baraha"/u);
   assert.match(html, /value="baraha-phonetic"/u);
+  assert.match(html, /<script src="\.\/baraha-transliteration\.js"><\/script>\s*<script src="\.\/app\.js"><\/script>/u);
   assert.match(app, /new AccagannadaTrie\(\)/u);
   assert.match(app, /editor\.selectionStart !== editor\.selectionEnd/u);
   assert.match(app, /proofreader\.check\(text, \{ includeMorphology: true \}\)/u);
   assert.match(app, /grammarReviewer\.check\(text\)/u);
   assert.match(worker, /baraha-transliteration\.js/u);
+});
+
+
+test("phonetic transliterator supports common vowel lengths, retroflex keys, conjuncts and punctuation", () => {
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/baraha-transliteration.js"), sandbox);
+  const convert = sandbox.module.exports.transliterateWord;
+  assert.equal(convert("amma"), "ಅಮ್ಮ");
+  assert.equal(convert("nimma"), "ನಿಮ್ಮ");
+  assert.equal(convert("manege"), "ಮನೆಗೆ");
+  assert.equal(convert("neeru"), "ನೀರು");
+  assert.equal(convert("haalu"), "ಹಾಲು");
+  assert.equal(convert("Tamma"), "ಟಮ್ಮ");
+  assert.equal(convert("Shakti"), "ಷಕ್ತಿ");
+  assert.equal(convert("kshama"), "ಕ್ಷಮ");
+  assert.equal(convert("jnyana"), "ಜ್ಞಾನ");
+  assert.equal(convert("namma"), "ನಮ್ಮ");
+  assert.equal(convert("nanna"), "ನನ್ನ");
+  assert.equal(convert("bharatada"), "ಭಾರತದ");
+  assert.equal(convert("amma!"), "ಅಮ್ಮ!");
+  assert.equal(sandbox.module.exports.transliterateText("namma mane!"), "ನಮ್ಮ ಮನೆ!");
 });
