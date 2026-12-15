@@ -13,11 +13,15 @@
   const choiceOptions = document.getElementById("choiceOptions");
   const proofreadingList = document.getElementById("proofreadingList");
   const proofreadingMode = document.getElementById("proofreadingMode");
+  const grammarReviewList = document.getElementById("grammarReviewList");
   const closeChoice = document.getElementById("closeChoice");
   let trie = null;
   let proofreader = null;
   let proofIssues = [];
+  let grammarReviewer = null;
+  let grammarIssues = [];
   const ignoredSpellings = new Set();
+  const ignoredGrammar = new Set();
   let issues = [];
   let composing = false;
   let maxPhraseWords = 1;
@@ -51,6 +55,14 @@
       status.textContent = "ಕಾಗುಣಿತದ ಪರಿಶೀಲಿತ ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ — ಪದಗಳ ಆಯ್ಕೆಗಳು ಮುಂದುವರಿಯುತ್ತವೆ";
     }
     proofreader = new KannadaProofreader(entries, spellingData);
+    let grammarData = {};
+    try {
+      const grammarResponse = await fetch("./grammar-data.json");
+      if (grammarResponse.ok) grammarData = await grammarResponse.json();
+    } catch {
+      // Missing grammar data disables grammar suggestions without affecting other engines.
+    }
+    grammarReviewer = new KannadaGrammarReviewer(grammarData);
     for (const key of trie.entries.keys()) maxPhraseWords = Math.max(maxPhraseWords, key.split(/\s+/u).length);
     status.textContent = entries.length.toLocaleString() + " ಪದರೂಪಗಳು ಸಿದ್ಧ";
     refresh();
@@ -100,7 +112,11 @@
 
   function renderHighlights() {
     let cursor = 0, html = "";
-    const allIssues = [...issues.map(item => ({ ...item, kind: "vocabulary" })), ...proofIssues.map(item => ({ ...item, kind: "spelling" }))].sort((a, b) => a.start - b.start);
+    const allIssues = [
+      ...issues.map(item => ({ ...item, kind: "vocabulary" })),
+      ...proofIssues.map(item => ({ ...item, kind: "spelling" })),
+      ...grammarIssues.map(item => ({ ...item, kind: "grammar" }))
+    ].sort((a, b) => a.start - b.start);
     for (const issue of allIssues) {
       if (issue.start < cursor) continue;
       html += escapeHtml(editor.value.slice(cursor, issue.start));
@@ -153,13 +169,41 @@
     }
   }
 
+  function renderGrammarReview() {
+    if (!grammarReviewList) return;
+    grammarReviewList.replaceChildren();
+    if (!grammarReviewer || grammarReviewer.ruleCount === 0) {
+      grammarReviewList.textContent = "ಇನ್ನೂ ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ವ್ಯಾಕರಣ ನಿಯಮಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ. ಆದ್ದರಿಂದ ಊಹೆಯ ಆಧಾರದ ಮೇಲೆ ಯಾವುದೇ ವ್ಯಾಕರಣ ತಿದ್ದುಪಡಿ ಸೂಚಿಸುವುದಿಲ್ಲ.";
+      return;
+    }
+    if (!grammarIssues.length) {
+      grammarReviewList.textContent = "ಈ ಬರಹದಲ್ಲಿ ದಾಖಲಾಗಿರುವ ಪರಿಶೀಲಿತ ಪೂರ್ಣ-ವಾಕ್ಯ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವ ವಾಕ್ಯಗಳಿಲ್ಲ.";
+      return;
+    }
+    for (let index = 0; index < grammarIssues.length; index++) {
+      const issue = grammarIssues[index];
+      const row = document.createElement("div"); row.className = "proof-row grammar-row";
+      const description = document.createElement("div");
+      const sentence = document.createElement("strong"); sentence.textContent = issue.surface;
+      const suggestion = document.createElement("span"); suggestion.className = "grammar-suggestion"; suggestion.textContent = " → " + issue.suggestion;
+      const note = document.createElement("small"); note.textContent = issue.explanation + " · " + issue.source;
+      description.append(sentence, suggestion, note);
+      const actions = document.createElement("div"); actions.className = "proof-actions";
+      const accept = document.createElement("button"); accept.type = "button"; accept.textContent = "ತಿದ್ದು"; accept.dataset.grammarAccept = String(index);
+      const ignore = document.createElement("button"); ignore.type = "button"; ignore.textContent = "ಬಿಡಿ"; ignore.dataset.grammarIgnore = String(index);
+      actions.append(accept, ignore); row.append(description, actions); grammarReviewList.append(row);
+    }
+  }
+
   function refresh() {
     const text = normalize(editor.value);
     issues = scan(text);
     proofIssues = proofreadingMode.value === "off" || !proofreader ? [] : proofreader.check(text).filter(item => !ignoredSpellings.has(item.start + ":" + item.surface));
+    grammarIssues = grammarReviewer ? grammarReviewer.check(text).filter(item => !ignoredGrammar.has(item.start + ":" + item.surface)) : [];
     renderHighlights();
     renderList();
     renderProofreading();
+    renderGrammarReview();
     const words = text.trim() ? text.trim().split(/\s+/u).length : 0;
     wordCount.textContent = words + " ಪದಗಳು";
   }
@@ -247,6 +291,24 @@
     editor.dispatchEvent(new Event("input", { bubbles: true }));
     editor.focus();
     status.textContent = "ಕಾಗುಣಿತದ ಸಲಹೆಯನ್ನು ನೀವು ಒಪ್ಪಿಕೊಂಡಿದ್ದೀರಿ";
+  });
+  grammarReviewList.addEventListener("click", event => {
+    const accept = event.target.closest("[data-grammar-accept]");
+    const ignore = event.target.closest("[data-grammar-ignore]");
+    const target = accept || ignore;
+    if (!target) return;
+    const issue = grammarIssues[Number(target.dataset.grammarAccept ?? target.dataset.grammarIgnore)];
+    if (!issue) return;
+    if (ignore) {
+      ignoredGrammar.add(issue.start + ":" + issue.surface);
+      refresh();
+      return;
+    }
+    if (editor.value.slice(issue.start, issue.end) !== issue.surface) { refresh(); return; }
+    editor.setRangeText(issue.suggestion, issue.start, issue.end, "end");
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+    editor.focus();
+    status.textContent = "ವ್ಯಾಕರಣದ ಸಲಹೆಯನ್ನು ನೀವು ಒಪ್ಪಿಕೊಂಡಿದ್ದೀರಿ";
   });
   mode.addEventListener("change", () => {
     const labels = { system:"System / OS IME", nudi:"Nudi pass-through", baraha:"Baraha pass-through" };
