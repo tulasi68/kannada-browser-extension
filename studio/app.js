@@ -160,7 +160,8 @@
       const description = document.createElement("div");
       const word = document.createElement("strong"); word.textContent = issue.surface;
       const suggestion = document.createElement("span"); suggestion.className = "proof-suggestion"; suggestion.textContent = " → " + issue.suggestion;
-      const note = document.createElement("small"); note.textContent = "ಪರಿಶೀಲಿತ ಕಾಗುಣಿತ · ಪರಿಶೀಲಿಸಿ";
+      const note = document.createElement("small");
+      note.textContent = (issue.reviewStatus === "candidate" ? "ಸಂಪಾದಕೀಯ ಕರಡು — ಸಂದರ್ಭ ಪರಿಶೀಲಿಸಿ · " : "ಪರಿಶೀಲಿತ ನಿಯಮ · ") + issue.explanation + " · " + issue.source;
       description.append(word, suggestion, note);
       const actions = document.createElement("div"); actions.className = "proof-actions";
       const accept = document.createElement("button"); accept.type = "button"; accept.textContent = "ತಿದ್ದು"; accept.dataset.proofAccept = String(index);
@@ -172,12 +173,12 @@
   function renderGrammarReview() {
     if (!grammarReviewList) return;
     grammarReviewList.replaceChildren();
-    if (!grammarReviewer || grammarReviewer.ruleCount === 0) {
-      grammarReviewList.textContent = "ಇನ್ನೂ ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ವ್ಯಾಕರಣ ನಿಯಮಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ. ಆದ್ದರಿಂದ ಊಹೆಯ ಆಧಾರದ ಮೇಲೆ ಯಾವುದೇ ವ್ಯಾಕರಣ ತಿದ್ದುಪಡಿ ಸೂಚಿಸುವುದಿಲ್ಲ.";
+    if (!grammarReviewer || (grammarReviewer.ruleCount === 0 && grammarReviewer.candidateCount === 0)) {
+      grammarReviewList.textContent = "ಇನ್ನೂ ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ವ್ಯಾಕರಣ ನಿಯಮಗಳು ಅಥವಾ ವಾಕ್ಯ-ನಿರ್ದಿಷ್ಟ ಸಂಪಾದಕೀಯ ಸಲಹೆಗಳಿಲ್ಲ. ಊಹೆಯ ಆಧಾರದ ಮೇಲೆ ತಿದ್ದುಪಡಿ ಸೂಚಿಸುವುದಿಲ್ಲ.";
       return;
     }
     if (!grammarIssues.length) {
-      grammarReviewList.textContent = "ಈ ಬರಹದಲ್ಲಿ ದಾಖಲಾಗಿರುವ ಪರಿಶೀಲಿತ ಪೂರ್ಣ-ವಾಕ್ಯ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವ ವಾಕ್ಯಗಳಿಲ್ಲ.";
+      grammarReviewList.textContent = "ಈ ಬರಹದಲ್ಲಿ ದಾಖಲಾಗಿರುವ ಪೂರ್ಣ-ವಾಕ್ಯ ನಿಯಮ ಅಥವಾ ಸಂಪಾದಕೀಯ ಸಲಹೆಗೆ ಹೊಂದುವ ವಾಕ್ಯಗಳಿಲ್ಲ.";
       return;
     }
     for (let index = 0; index < grammarIssues.length; index++) {
@@ -186,7 +187,8 @@
       const description = document.createElement("div");
       const sentence = document.createElement("strong"); sentence.textContent = issue.surface;
       const suggestion = document.createElement("span"); suggestion.className = "grammar-suggestion"; suggestion.textContent = " → " + issue.suggestion;
-      const note = document.createElement("small"); note.textContent = issue.explanation + " · " + issue.source;
+      const note = document.createElement("small");
+      note.textContent = (issue.reviewStatus === "candidate" ? "ಸಂಪಾದಕೀಯ ಕರಡು — ಸಂದರ್ಭ ಪರಿಶೀಲಿಸಿ · " : "ಪರಿಶೀಲಿತ ನಿಯಮ · ") + issue.explanation + " · " + issue.source;
       description.append(sentence, suggestion, note);
       const actions = document.createElement("div"); actions.className = "proof-actions";
       const accept = document.createElement("button"); accept.type = "button"; accept.textContent = "ತಿದ್ದು"; accept.dataset.grammarAccept = String(index);

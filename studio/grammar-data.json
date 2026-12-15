@@ -1,5 +1,15 @@
 {
-  "schemaVersion": 1,
-  "policy": "Only exact full-sentence corrections approved by Kannada editorial reviewers are enabled. No generative, fuzzy, suffix-based, or unreviewed grammar inference is permitted.",
-  "rules": []
+  "schemaVersion": 2,
+  "policy": "Only exact full-sentence matches are considered. Approved rules require editorial approval. Suggestions marked candidate are user-specific editorial drafts, not verified grammar rules; they must be visibly labelled for context review and never applied automatically.",
+  "rules": [],
+  "suggestions": [
+    {
+      "id": "editorial-candidate-user-submission-001",
+      "reviewStatus": "candidate",
+      "sentence": "ನರೇಂದ್ರ ಮೋದಿ ಅವರಿಗ ಹಿತಾಸಕ್ತಗಿಂತಲ;ಅಮೆರಿಕ ಅಧ್ಯಕ್ಷ ಡೊನಾಲ್ಡ್‌ ಟ್ರಂಪ್‌ ಅವರೊಂದಿ ಫೋಟೊ ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದ ಹೆಚ್ಚಾದೆ ಎಂದ ಆರೋಪಿಸಿದ್ದರೆ.",
+      "suggestion": "ನರೇಂದ್ರ ಮೋದಿ ಅವರು ದೇಶದ ಹಿತಾಸಕ್ತಿಗಿಂತಲೂ ಅಮೆರಿಕ ಅಧ್ಯಕ್ಷ ಡೊನಾಲ್ಡ್‌ ಟ್ರಂಪ್‌ ಅವರೊಂದಿಗೆ ಫೋಟೊ ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದಕ್ಕೆ ಹೆಚ್ಚು ಮಹತ್ವ ನೀಡಿದರು ಎಂದು ಆರೋಪಿಸಿದ್ದಾರೆ.",
+      "explanation": "ಸಂಪಾದಕೀಯ ಕರಡು: ಕೆಲವು ವಿಭಕ್ತಿ/ಪದರೂಪಗಳನ್ನು ಸರಿಪಡಿಸಿ ವಾಕ್ಯರಚನೆಯನ್ನು ಸ್ಪಷ್ಟಪಡಿಸುವ ಪರ್ಯಾಯ. 'ದೇಶದ ಹಿತಾಸಕ್ತಿ' ಎಂಬ ಅರ್ಥವನ್ನು ಊಹಿಸಲಾಗಿದೆ; ಮೂಲ ಸುದ್ದಿಯ ಸಂದರ್ಭ ಪರಿಶೀಲಿಸಿ ಸ್ವೀಕರಿಸಿ.",
+      "source": "ಬಳಕೆದಾರರು ನೀಡಿದ ವಾಕ್ಯ; ಮೂಲ ಸುದ್ದಿ/ಪ್ಯಾರಾಗ್ರಾಫ್ ಇನ್ನೂ ಪರಿಶೀಲಿಸಬೇಕಿದೆ."
+    }
+  ]
 }

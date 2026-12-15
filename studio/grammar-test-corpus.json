@@ -81,7 +81,14 @@
         "Record a reliable editorial or grammatical justification for each correction.",
         "Add positive and negative fixtures before considering any exact-sentence rule.",
         "Keep this case out of grammar-data.json until all review conditions are met."
-      ]
+      ],
+      "latestSubmission": {
+        "original": "ನರೇಂದ್ರ ಮೋದಿ ಅವರಿಗ  ಹಿತಾಸಕ್ತಗಿಂತಲ;ಅಮೆರಿಕ ಅಧ್ಯಕ್ಷ ಡೊನಾಲ್ಡ್‌ \\nಟ್ರಂಪ್‌ ಅವರೊಂದಿ ಫೋಟೊ ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದ ಹೆಚ್ಚಾದೆ ಎಂದ \\nಆರೋಪಿಸಿದ್ದರೆ.",
+        "normalizedOriginal": "ನರೇಂದ್ರ ಮೋದಿ ಅವರಿಗ ಹಿತಾಸಕ್ತಗಿಂತಲ;ಅಮೆರಿಕ ಅಧ್ಯಕ್ಷ ಡೊನಾಲ್ಡ್‌ ಟ್ರಂಪ್‌ ಅವರೊಂದಿ ಫೋಟೊ ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದ ಹೆಚ್ಚಾದೆ ಎಂದ ಆರೋಪಿಸಿದ್ದರೆ.",
+        "editorialCandidate": "ನರೇಂದ್ರ ಮೋದಿ ಅವರು ದೇಶದ ಹಿತಾಸಕ್ತಿಗಿಂತಲೂ ಅಮೆರಿಕ ಅಧ್ಯಕ್ಷ ಡೊನಾಲ್ಡ್‌ ಟ್ರಂಪ್‌ ಅವರೊಂದಿಗೆ ಫೋಟೊ ಕ್ಲಿಕ್ಕಿಸಿಕೊಳ್ಳುವುದಕ್ಕೆ ಹೆಚ್ಚು ಮಹತ್ವ ನೀಡಿದರು ಎಂದು ಆರೋಪಿಸಿದ್ದಾರೆ.",
+        "status": "candidate_not_approved",
+        "note": "A sentence-specific draft is shown in Studio for user review. The inserted phrase 'ದೇಶದ' and rewritten predicate need checking against the original news context."
+      }
     }
   ],
   "coveragePlan": [

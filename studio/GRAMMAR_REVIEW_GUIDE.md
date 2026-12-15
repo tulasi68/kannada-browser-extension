@@ -83,3 +83,16 @@ The runtime currently matches complete sentences exactly. It does not generalize
 - The user's first submitted sentence remains an editorial candidate. Its intended comparison is ambiguous without the source paragraph, so neither its proposed correction nor its annotations are approved.
 
 The automated tests validate corpus structure and confirm that unreviewed material cannot activate the grammar reviewer. They do not claim that pending examples are grammatically correct or incorrect.
+
+
+## Editorial candidates shown in Studio
+
+A user-specific candidate may be displayed before it qualifies as an approved grammar rule, but it must:
+- match only the exact complete sentence (after NFC and whitespace normalization);
+- be labelled as an editorial draft requiring context review;
+- explain any assumed meaning or inserted wording;
+- remain separate from approved rules and never count as an approved rule;
+- require the writer to accept or ignore it; and
+- never be promoted to a general grammar rule without the full approval gate above.
+
+The initial candidate based on the user's sentence about Narendra Modi is provisional because “ದೇಶದ ಹಿತಾಸಕ್ತಿ” is inferred rather than present in the submitted text. Review it against the source paragraph before treating it as a verified correction.
