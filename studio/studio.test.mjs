@@ -179,7 +179,7 @@ test("grammar reviewer exposes exact sentence candidates separately from approve
   assert.equal(reviewer.ruleCount, 0);
   assert.equal(reviewer.candidateCount, 1);
   const candidate = data.suggestions[0];
-  const multiline = candidate.sentence.replace("ಟ್ರಂಪ್‌ ", "ಟ್ರಂಪ್‌ \\n");
+  const multiline = candidate.sentence.replace("ಟ್ರಂಪ್‌ ", "ಟ್ರಂಪ್‌ \n");
   const findings = reviewer.check(multiline);
   assert.equal(findings.length, 1);
   assert.equal(findings[0].reviewStatus, "candidate");
