@@ -69,7 +69,7 @@ test("grammar registry starts empty and never guesses corrections", () => {
   assert.equal(data.schemaVersion, 2);
   assert.match(data.policy, /exact full-sentence matches/u);
   assert.deepEqual(data.rules, []);
-  assert.equal(data.suggestions.length, 1);
+  assert.equal(data.suggestions.length, 2);
   assert.equal(data.suggestions[0].reviewStatus, "candidate");
 });
 
@@ -177,7 +177,7 @@ test("grammar reviewer exposes exact sentence candidates separately from approve
   const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
   const reviewer = new Reviewer(data);
   assert.equal(reviewer.ruleCount, 0);
-  assert.equal(reviewer.candidateCount, 1);
+  assert.equal(reviewer.candidateCount, 2);
   const candidate = data.suggestions[0];
   const multiline = candidate.sentence.replace("ಟ್ರಂಪ್‌ ", "ಟ್ರಂಪ್‌ " + String.fromCharCode(10));
   const findings = reviewer.check(multiline);
@@ -186,6 +186,27 @@ test("grammar reviewer exposes exact sentence candidates separately from approve
   assert.equal(findings[0].surface, multiline);
   assert.equal(findings[0].suggestion, candidate.suggestion);
   assert.equal(reviewer.check(candidate.sentence.replace(".", " ಹೆಚ್ಚುವರಿ ಪದಗಳು.")).length, 0);
+});
+
+
+test("second editorial candidate matches a quoted question followed by ಎಂದು across pasted line breaks", () => {
+  const data = JSON.parse(read("studio/grammar-data.json"));
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
+  const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
+  const reviewer = new Reviewer(data);
+  const candidate = data.suggestions.find(item => item.id === "editorial-candidate-user-submission-002");
+  assert.ok(candidate);
+  assert.equal(reviewer.ruleCount, 0);
+  assert.equal(reviewer.candidateCount, 2);
+  const findings = reviewer.check(candidate.sentence);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].ruleId, candidate.id);
+  assert.equal(findings[0].reviewStatus, "candidate");
+  assert.equal(findings[0].surface, candidate.sentence);
+  assert.equal(findings[0].suggestion, candidate.suggestion);
+  assert.equal(candidate.sentence.slice(findings[0].start, findings[0].end), candidate.sentence);
+  assert.equal(reviewer.check(candidate.sentence.replace("ಮತ್ತಮ್ಮ", "ಮತ್ತೊಮ್ಮೆ")).length, 0);
 });
 
 test("candidate grammar suggestions require exact matches and remain distinct from approved rules", () => {
@@ -205,7 +226,7 @@ test("first user-submitted grammar example is preserved as a non-executable edit
   const corpus = JSON.parse(read("studio/grammar-test-corpus.json"));
   assert.equal(corpus.schemaVersion, 2);
   assert.match(corpus.policy, /Nothing in this file is executable/u);
-  assert.equal(corpus.cases.length, 1);
+  assert.equal(corpus.cases.length, 2);
   const example = corpus.cases[0];
   assert.equal(example.id, "user-submission-001");
   assert.equal(example.status, "editorial_review_required");

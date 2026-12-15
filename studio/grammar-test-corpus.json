@@ -89,6 +89,84 @@
         "status": "candidate_not_approved",
         "note": "A sentence-specific draft is shown in Studio for user review. The inserted phrase 'ದೇಶದ' and rewritten predicate need checking against the original news context."
       }
+    },
+    {
+      "id": "user-submission-002",
+      "status": "editorial_review_required",
+      "source": "Second real-world sentence submitted by the Studio user for grammar detection testing.",
+      "original": "ಸಮಜಿಕ\n ಮಾಧ್ಮ ವೇದಿಕ ಎಕ್ಸ್‌ನಲ್ಲ ಪೋಸ್ಟ್‌ ಹಂಚಿಕೊಂಡಿರುವ ರಾಹುಲ್‌, ‘ಟ್ರಂಪ್ ಅವರ ರೆಸಾರ್ಟ್‌ನಲ್ಲಿ ಫೋಟೊಗಾಗಿ ಮತ್ತಮ್ಮ ಭಾರತದ ಭವಿಷ್ಯವನ್ನೇ ಬಲಿ ಕೊಡುತ್ತದ್ದರ?’\n ಎಂದು ಆಕ್ರಶ ವ್ಯಕ್ತಪಡಿಸುತ್ಲ ಐದು ಪ್ರಶ್ನೆಗಳನ್ನ ಮೋದಿ ಮುಂದಿಟ್ಟದ್ದರ.",
+      "normalizedOriginal": "ಸಮಜಿಕ\n ಮಾಧ್ಮ ವೇದಿಕ ಎಕ್ಸ್‌ನಲ್ಲ ಪೋಸ್ಟ್‌ ಹಂಚಿಕೊಂಡಿರುವ ರಾಹುಲ್‌, ‘ಟ್ರಂಪ್ ಅವರ ರೆಸಾರ್ಟ್‌ನಲ್ಲಿ ಫೋಟೊಗಾಗಿ ಮತ್ತಮ್ಮ ಭಾರತದ ಭವಿಷ್ಯವನ್ನೇ ಬಲಿ ಕೊಡುತ್ತದ್ದರ?’\n ಎಂದು ಆಕ್ರಶ ವ್ಯಕ್ತಪಡಿಸುತ್ಲ ಐದು ಪ್ರಶ್ನೆಗಳನ್ನ ಮೋದಿ ಮುಂದಿಟ್ಟದ್ದರ.",
+      "proposedCorrection": "ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮ ವೇದಿಕೆ ಎಕ್ಸ್‌ನಲ್ಲಿ ಪೋಸ್ಟ್ ಹಂಚಿಕೊಂಡಿರುವ ರಾಹುಲ್‌, ‘ಟ್ರಂಪ್ ಅವರ ರೆಸಾರ್ಟ್‌ನಲ್ಲಿ ಫೋಟೊಗಾಗಿ ಮತ್ತೊಮ್ಮೆ ಭಾರತದ ಭವಿಷ್ಯವನ್ನೇ ಬಲಿ ಕೊಡುತ್ತಿದ್ದೀರಾ?’ ಎಂದು ಆಕ್ರೋಶ ವ್ಯಕ್ತಪಡಿಸುತ್ತಾ ಐದು ಪ್ರಶ್ನೆಗಳನ್ನು ಮೋದಿ ಮುಂದಿಟ್ಟಿದ್ದಾರೆ.",
+      "correctionStatus": "candidate_not_approved",
+      "meaningNote": "The quoted question is interpreted as Rahul directly addressing Modi ('ಬಲಿ ಕೊಡುತ್ತಿದ್ದೀರಾ?'). Confirm whether the original article uses direct address or third-person reference before editorial approval.",
+      "annotations": [
+        {
+          "original": "ಸಮಜಿಕ",
+          "candidate": "ಸಾಮಾಜಿಕ",
+          "category": "spelling_or_word_form",
+          "note": "Likely intended standard form."
+        },
+        {
+          "original": "ಮಾಧ್ಮ",
+          "candidate": "ಮಾಧ್ಯಮ",
+          "category": "spelling_or_word_form",
+          "note": "Likely missing vowel/consonant sequence."
+        },
+        {
+          "original": "ವೇದಿಕ",
+          "candidate": "ವೇದಿಕೆ",
+          "category": "noun_form",
+          "note": "Nominative noun form in this context."
+        },
+        {
+          "original": "ಎಕ್ಸ್‌ನಲ್ಲ",
+          "candidate": "ಎಕ್ಸ್‌ನಲ್ಲಿ",
+          "category": "case_marker",
+          "note": "Locative form."
+        },
+        {
+          "original": "ಮತ್ತಮ್ಮ",
+          "candidate": "ಮತ್ತೊಮ್ಮೆ",
+          "category": "lexical_form",
+          "note": "Likely intended 'once again'; confirm source."
+        },
+        {
+          "original": "ಬಲಿ ಕೊಡುತ್ತದ್ದರ?",
+          "candidate": "ಬಲಿ ಕೊಡುತ್ತಿದ್ದೀರಾ?",
+          "category": "quoted_verb_form",
+          "note": "Candidate second-person honorific question form; depends on direct-address context."
+        },
+        {
+          "original": "ಆಕ್ರಶ",
+          "candidate": "ಆಕ್ರೋಶ",
+          "category": "spelling",
+          "note": "Likely intended noun."
+        },
+        {
+          "original": "ವ್ಯಕ್ತಪಡಿಸುತ್ಲ",
+          "candidate": "ವ್ಯಕ್ತಪಡಿಸುತ್ತಾ",
+          "category": "verb_form",
+          "note": "Participial form in the reporting clause."
+        },
+        {
+          "original": "ಪ್ರಶ್ನೆಗಳನ್ನ",
+          "candidate": "ಪ್ರಶ್ನೆಗಳನ್ನು",
+          "category": "case_or_spelling",
+          "note": "Standard accusative plural form."
+        },
+        {
+          "original": "ಮುಂದಿಟ್ಟದ್ದರ",
+          "candidate": "ಮುಂದಿಟ್ಟಿದ್ದಾರೆ",
+          "category": "verb_agreement",
+          "note": "Candidate honorific plural/respectful past form."
+        }
+      ],
+      "negativeTestsRequired": [
+        "Preserve a correctly formed direct quotation ending in a question mark followed by ಎಂದು.",
+        "Do not rewrite a third-person quoted question as second-person without context.",
+        "Do not flag colloquial or publication-specific accepted spellings solely because they differ from this candidate.",
+        "Do not apply this sentence-specific correction to similar but non-identical sentences."
+      ]
     }
   ],
   "coveragePlan": [
