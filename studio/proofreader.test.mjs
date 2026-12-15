@@ -71,3 +71,37 @@ test("proofreader never mutates supplied text", () => {
   checker.check(input);
   assert.equal(input, "ಮನಿ ಮೋದಿ");
 });
+
+
+test("sentence-derived typo entries are offered only in their reviewed context", () => {
+  const data = {
+    knownWords: ["ದಕ್ಷಿಣದ", "ಹೇಳಿದ್ದೆನಲ್ಲ", "ಗೊತ್ತಾ", "ಯಾಕೆ", "ಹೋಗಬೇಕು"],
+    corrections: [
+      { wrong: "ದಕ್ಷಣದ", correct: "ದಕ್ಷಿಣದ", contextPhrase: "ನಾನು ದಕ್ಷಣದ ಕಡೆ" },
+      { wrong: "ಹಳಿದ್ದೆನಲ್ಲ", correct: "ಹೇಳಿದ್ದೆನಲ್ಲ", contextPhrase: "ಎಂದ ಹಳಿದ್ದೆನಲ್ಲ, ಗತ್ತಾ?" },
+      { wrong: "ಗತ್ತಾ", correct: "ಗೊತ್ತಾ", contextPhrase: "ಹಳಿದ್ದೆನಲ್ಲ, ಗತ್ತಾ?" },
+      { wrong: "ಯಕೆ", correct: "ಯಾಕೆ", contextPhrase: "ಗತ್ತಾ? ಯಕೆ" },
+      { wrong: "ಹಗಬೇಕ", correct: "ಹೋಗಬೇಕು", contextPhrase: "ಹಿಂದಕ್ಕೆ ಹಗಬೇಕ?" }
+    ]
+  };
+  const checker = new KannadaProofreader([], data);
+  const intended = "ನಾನು ದಕ್ಷಣದ ಕಡೆ ಹೋಗತ್ತಿದ್ದೆ ಎಂದ ಹಳಿದ್ದೆನಲ್ಲ, ಗತ್ತಾ? ಯಕೆ ಹಿಂದಕ್ಕೆ ಹಗಬೇಕ?";
+  assert.deepEqual(
+    checker.check(intended).filter(item => item.type === "spelling").map(item => item.suggestion),
+    ["ದಕ್ಷಿಣದ", "ಹೇಳಿದ್ದೆನಲ್ಲ", "ಗೊತ್ತಾ", "ಯಾಕೆ", "ಹೋಗಬೇಕು"]
+  );
+  assert.deepEqual(checker.check("ದಕ್ಷಣದ ಪ್ರದೇಶಕ್ಕೆ ಹೋಗಬೇಕು"), []);
+  assert.deepEqual(checker.check("ಅವಳು ಗತ್ತಾ ಎಂದು ಕೇಳಿದಳು"), []);
+  assert.deepEqual(checker.check("ನಾನು ಯಕೆ ಬಂದೆ?"), []);
+});
+
+test("valid colloquial and literary forms are not changed by unrelated corrections", () => {
+  const checker = new KannadaProofreader([], {
+    knownWords: ["ಹೋಗತ್ತಿದ್ದೆ", "ಹೇಳಿದ್ದೆನಲ್ಲ", "ಗತ್ತಾ", "ಯಾಕೆ", "ಹೋಗಬೇಕು"],
+    corrections: [
+      { wrong: "ಹಗಬೇಕ", correct: "ಹೋಗಬೇಕು", contextPhrase: "ಹಿಂದಕ್ಕೆ ಹಗಬೇಕ?" }
+    ]
+  });
+  assert.deepEqual(checker.check("ನಾನು ಹೋಗತ್ತಿದ್ದೆ ಎಂದು ಹೇಳಿದ್ದೆನಲ್ಲ, ಗತ್ತಾ?"), []);
+  assert.deepEqual(checker.check("ಅವನು ಹಿಂದಕ್ಕೆ ಹೋಗಬೇಕು."), []);
+});
