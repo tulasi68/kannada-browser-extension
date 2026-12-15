@@ -24,7 +24,7 @@ test("studio uses the canonical repository vocabulary shards, not Gemini CSV imp
   const app = read("studio/app.js");
   assert.match(app, /fetch\("\.\.\/vocabulary\.json"\)/u);
   assert.match(app, /index\.shards\.map/u);
-  assert.match(app, /new KannadaProofreader\(entries, spellingData\)/u);
+  assert.match(app, /new KannadaProofreader\\(entries, spellingData, morphologyRules\\)/u);
   assert.match(app, /fetch\("\.\/spelling-data\.json"\)/u);
   assert.match(app, /lookupExact\(surface\)/u);
   assert.doesNotMatch(app, /accha_kannada_expansion_batch1_300|vocabulary\.csv/u);
