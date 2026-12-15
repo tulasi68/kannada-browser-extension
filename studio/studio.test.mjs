@@ -9,6 +9,10 @@ const read = path => fs.readFileSync(new URL(path, root), "utf8");
 test("standalone studio is separate from the browser extension entry point", () => {
   const html = read("studio/index.html");
   assert.match(html, /id="editor"/u);
+  assert.match(html, /ತಿರುಳು \(Tirulu\)/u);
+  assert.match(html, /ನಿಮ್ಮ ನುಡಿಗೆ ಕನ್ನಡದ ತಿರುಳು/u);
+  assert.match(html, /ಅಚ್ಚ ಕನ್ನಡ ಬರಹಮನೆ/u);
+  assert.match(html, /Tirulu — ನಿಮ್ಮ ನುಡಿಗೆ ಕನ್ನಡದ ತಿರುಳು/u);
   assert.match(html, /Nudi \(pass-through\)/u);
   assert.match(html, /Baraha \(Unicode pass-through\)/u);
   assert.match(html, /baraha-phonetic/u);
@@ -37,7 +41,7 @@ test("studio app and service worker parse as JavaScript", () => {
 
 test("service worker cache version is bumped so stale spelling assets are replaced", () => {
   const worker = read("studio/sw.js");
-  assert.match(worker, /accha-kannada-studio-v6/u);
+  assert.match(worker, /accha-kannada-studio-v7/u);
   assert.match(worker, /key !== CACHE_NAME.*caches\.delete\(key\)/u);
 });
 
