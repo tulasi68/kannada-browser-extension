@@ -33,8 +33,10 @@ This is the first standalone editor milestone, not yet a full Nudi/Baraha replac
 
 ## Spelling and grammar assistance (first milestone)
 
-- The local proofreader treats all indexed input words, primary forms and alternatives as known forms; it does not call every unknown word a spelling error.
-- It offers a spelling review only when a token has exactly one one-edit match among non-ambiguous canonical input forms. This is a conservative heuristic, not a complete Kannada spellchecker; suggestions must be reviewed by the writer.
-- The writer can accept or ignore each suggestion. The editor never auto-corrects. Accha Kannada alternatives remain a separate feature.
+- The local proofreader treats indexed input words, primary forms, alternatives and separately listed common words as known forms.
+- Similarity to an Accha Kannada vocabulary entry never creates a spelling suggestion. Unknown words are left alone.
+- A spelling suggestion is shown only for an exact typo form with one explicitly reviewed correction in `spelling-data.json`; conflicting corrections and corrections whose target is not trusted are rejected.
+- The spelling registry starts with no correction pairs. This deliberately suppresses unverified suggestions such as ಮೋದಿ → ಮಂದಿ, ಎಂದು → ಎಂದೂ, ನೀವು → ನೀರು, ಅದು → ಐದು and ನಮ್ಮ → ನಿಮ್ಮ.
+- The writer can accept or ignore each reviewed suggestion. The editor never auto-corrects. Accha Kannada alternatives remain a separate feature.
 - Morphological suffix recognition and grammar corrections are intentionally not enabled until validated Kannada rules and test sentences are available. The current UI explains this limitation rather than presenting unverified grammar claims.
 - Text processing stays local to the browser.
