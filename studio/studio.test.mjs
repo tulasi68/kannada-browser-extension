@@ -12,7 +12,7 @@ test("standalone studio is separate from the browser extension entry point", () 
   assert.match(html, /Nudi \(pass-through\)/u);
   assert.match(html, /Baraha \(Unicode pass-through\)/u);
   assert.match(html, /baraha-phonetic/u);
-  assert.match(html, /baraha-transliteration\\.js/u);
+  assert.match(html, /baraha-transliteration\.js/u);
   assert.match(html, /trie_converter\.js/u);
   assert.match(html, /app\.js/u);
   assert.match(html, /proofreader\.js/u);
@@ -24,7 +24,7 @@ test("studio uses the canonical repository vocabulary shards, not Gemini CSV imp
   const app = read("studio/app.js");
   assert.match(app, /fetch\("\.\.\/vocabulary\.json"\)/u);
   assert.match(app, /index\.shards\.map/u);
-  assert.match(app, /new KannadaProofreader\\(entries, spellingData, morphologyRules\\)/u);
+  assert.match(app, /new KannadaProofreader\(entries, spellingData, morphologyRules\)/u);
   assert.match(app, /fetch\("\.\/spelling-data\.json"\)/u);
   assert.match(app, /lookupExact\(surface\)/u);
   assert.doesNotMatch(app, /accha_kannada_expansion_batch1_300|vocabulary\.csv/u);
@@ -60,7 +60,7 @@ test("spelling and grammar are separate, suggestion-only review engines", () => 
   const app = read("studio/app.js");
   assert.match(html, /value="suggest" selected/u);
   assert.match(html, /ಕನ್ನಡ ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ/u);
-  assert.match(app, /proofreader\.check\(text, \\{ includeMorphology: true \\}\)/u);
+  assert.match(app, /proofreader\.check\(text, \{ includeMorphology: true \}\)/u);
   assert.match(app, /grammarReviewer\.check\(text\)/u);
   assert.match(app, /data-grammar-accept/u);
   assert.doesNotMatch(app, /replaceIssue\(issue, issue\.options\[0\]\)/u);
@@ -266,7 +266,7 @@ test("phonetic input remains opt-in and does not replace the existing input mode
   assert.match(html, /value="baraha"/u);
   assert.match(html, /value="baraha-phonetic"/u);
   assert.match(app, /new AccagannadaTrie\(\)/u);
-  assert.match(app, /proofreader\.check\(text, \\{ includeMorphology: true \\}\)/u);
+  assert.match(app, /proofreader\.check\(text, \{ includeMorphology: true \}\)/u);
   assert.match(app, /grammarReviewer\.check\(text\)/u);
   assert.match(worker, /baraha-transliteration\.js/u);
 });
