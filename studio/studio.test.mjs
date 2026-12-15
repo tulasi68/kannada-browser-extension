@@ -139,3 +139,23 @@ test("grammar review protocol requires positive and negative examples and editor
   assert.match(guide, /two reviewers agree/u);
   assert.match(guide, /Never flag a sentence only because it does not follow canonical SOV order/u);
 });
+
+test("first user-submitted grammar example is preserved as a non-executable editorial candidate", () => {
+  const corpus = JSON.parse(read("studio/grammar-test-corpus.json"));
+  assert.equal(corpus.schemaVersion, 1);
+  assert.match(corpus.policy, /Nothing in this file is executable/u);
+  assert.equal(corpus.cases.length, 1);
+  const example = corpus.cases[0];
+  assert.equal(example.id, "user-submission-001");
+  assert.equal(example.status, "editorial_review_required");
+  assert.equal(example.correctionStatus, "candidate_not_approved");
+  assert.ok(example.annotations.length >= 6);
+  assert.ok(example.negativeTestsRequired.length >= 5);
+  const data = JSON.parse(read("studio/grammar-data.json"));
+  assert.deepEqual(data.rules, []);
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
+  const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
+  const reviewer = new Reviewer(data);
+  assert.equal(reviewer.check(example.normalizedOriginal).length, 0);
+});
