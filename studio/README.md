@@ -29,7 +29,7 @@ Built-in KGP and Baraha phonetic synthesis are not enabled in this first studio 
 
 ## Current scope
 
-This is the first standalone editor milestone, not yet a full Nudi/Baraha replacement. It provides a writing surface, vocabulary suggestions, pass-through compatibility, and Unicode UTF-8 copy/download. More advanced grammar, spelling, phrase rules, internal keyboard layouts, rich-text editing, and legacy document conversion require separate validated work.
+This is a standalone editor milestone, not a full Nudi/Baraha replacement. It provides a writing surface, vocabulary suggestions, pass-through compatibility, and Unicode UTF-8 copy/download. Internal keyboard layouts, rich-text editing, and legacy document conversion require separate validated work.
 
 ## Spelling and grammar assistance (first milestone)
 
@@ -38,5 +38,7 @@ This is the first standalone editor milestone, not yet a full Nudi/Baraha replac
 - A spelling suggestion is shown only for an exact typo form with one explicitly reviewed correction in `spelling-data.json`; conflicting corrections and corrections whose target is not trusted are rejected.
 - The spelling registry starts with no correction pairs. This deliberately suppresses unverified suggestions such as ಮೋದಿ → ಮಂದಿ, ಎಂದು → ಎಂದೂ, ನೀವು → ನೀರು, ಅದು → ಐದು and ನಮ್ಮ → ನಿಮ್ಮ.
 - The writer can accept or ignore each reviewed suggestion. The editor never auto-corrects. Accha Kannada alternatives remain a separate feature.
-- Morphological suffix recognition and grammar corrections are intentionally not enabled until validated Kannada rules and test sentences are available. The current UI explains this limitation rather than presenting unverified grammar claims.
+- Morphological suffix recognition is not enabled. Grammar review is a separate engine in `grammar-review.js`, with its own `grammar-data.json` registry. It matches only complete sentences exactly; each rule must carry an approved review status, an explanation, and a source. Conflicting rules are rejected. No fuzzy, suffix-based, or generative grammar inference is used.
+- The grammar registry intentionally starts empty. The interface says so and produces no grammar suggestions until a Kannada editorial reviewer approves exact sentence-level rules with positive and negative test examples.
+- Grammar suggestions are shown separately and require explicit writer approval; ignoring a suggestion leaves the text unchanged. Spelling rules and Accha Kannada vocabulary entries cannot create grammar findings.
 - Text processing stays local to the browser.

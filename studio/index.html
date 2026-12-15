@@ -71,8 +71,16 @@
         <div class="section-heading"><div><p class="eyebrow">SPELLING REVIEW</p><h2 id="proofreadingTitle">ಕಾಗುಣಿತ ಪರಿಶೀಲನೆ</h2></div>
           <label class="proof-mode">ಪರಿಶೀಲನೆ <select id="proofreadingMode"><option value="suggest" selected>ಸಲಹೆ ನೀಡಿ</option><option value="off">ಆಫ್</option></select></label>
         </div>
-        <p class="proof-note">ಪ್ರತ್ಯೇಕವಾಗಿ ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ಕಾಗುಣಿತ ತಿದ್ದುಪಡಿಗಳಿಗಷ್ಟೇ ಸೂಚನೆ. ಅಚ್ಚ ಕನ್ನಡ ಪದಕೋಶದ ಹೋಲಿಕೆ ಮಾತ್ರದಿಂದ ಪದವನ್ನು ತಪ್ಪೆಂದು ಗುರುತಿಸುವುದಿಲ್ಲ. ಯಾವುದೇ ಪದವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಪರೀಕ್ಷಿತ ನಿಯಮಗಳೊಂದಿಗೆ ಸೇರಲಿದೆ.</p>
+        <p class="proof-note">ಪ್ರತ್ಯೇಕವಾಗಿ ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ಕಾಗುಣಿತ ತಿದ್ದುಪಡಿಗಳಿಗಷ್ಟೇ ಸೂಚನೆ. ಅಚ್ಚ ಕನ್ನಡ ಪದಕೋಶದ ಹೋಲಿಕೆ ಮಾತ್ರದಿಂದ ಪದವನ್ನು ತಪ್ಪೆಂದು ಗುರುತಿಸುವುದಿಲ್ಲ. ಯಾವುದೇ ಪದವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬದಲಾಯಿಸುವುದಿಲ್ಲ.</p>
         <div id="proofreadingList" class="proofreading-list" aria-live="polite">ಪದಕೋಶ ಸಿದ್ಧವಾದ ನಂತರ ಕಾಗುಣಿತ ಪರಿಶೀಲನೆ ನಡೆಯುತ್ತದೆ.</div>
+      </section>
+
+      <section class="grammar-review" aria-labelledby="grammarReviewTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">GRAMMAR REVIEW</p><h2 id="grammarReviewTitle">ಕನ್ನಡ ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ</h2></div>
+        </div>
+        <p class="proof-note">ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ಪೂರ್ಣ-ವಾಕ್ಯ ನಿಯಮಗಳಿಗೆ ಮಾತ್ರ ಸಲಹೆ. ಸಂದರ್ಭವಿಲ್ಲದೆ ಪದಗಳ ರೂಪ ಅಥವಾ ವಿಭಕ್ತಿಯನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ. ಪ್ರತಿಯೊಂದು ತಿದ್ದುಪಡಿಯನ್ನೂ ನೀವೇ ಒಪ್ಪಬೇಕು.</p>
+        <div id="grammarReviewList" class="proofreading-list" aria-live="polite">ಪರಿಶೀಲಿತ ವ್ಯಾಕರಣ ನಿಯಮಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ.</div>
       </section>
 
       <aside id="choicePanel" class="choice-panel" hidden aria-live="polite">
@@ -91,6 +99,7 @@
 
   <script src="../trie_converter.js"></script>
   <script src="./proofreader.js"></script>
+  <script src="./grammar-review.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

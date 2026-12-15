@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "policy": "Only exact full-sentence corrections approved by Kannada editorial reviewers are enabled. No generative, fuzzy, suffix-based, or unreviewed grammar inference is permitted.",
+  "rules": []
+}

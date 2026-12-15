@@ -14,6 +14,8 @@ test("standalone studio is separate from the browser extension entry point", () 
   assert.match(html, /trie_converter\.js/u);
   assert.match(html, /app\.js/u);
   assert.match(html, /proofreader\.js/u);
+  assert.match(html, /grammar-review\.js/u);
+  assert.match(html, /id="grammarReviewList"/u);
 });
 
 test("studio uses the canonical repository vocabulary shards, not Gemini CSV imports", () => {
@@ -33,7 +35,7 @@ test("studio app and service worker parse as JavaScript", () => {
 
 test("service worker cache version is bumped so stale spelling assets are replaced", () => {
   const worker = read("studio/sw.js");
-  assert.match(worker, /accha-kannada-studio-v2/u);
+  assert.match(worker, /accha-kannada-studio-v3/u);
   assert.match(worker, /key !== CACHE_NAME.*caches\.delete\(key\)/u);
 });
 
@@ -51,13 +53,52 @@ test("studio does not auto-apply vocabulary suggestions", () => {
   assert.doesNotMatch(app, /replaceIssue\(issue, issue\.options\[0\]\)/u);
 });
 
-test("proofreading stays suggestion-only and grammar is not claimed as active", () => {
+test("spelling and grammar are separate, suggestion-only review engines", () => {
   const html = read("studio/index.html");
   const app = read("studio/app.js");
   assert.match(html, /value="suggest" selected/u);
-  assert.match(html, /ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ ಮುಂದಿನ ಹಂತದಲ್ಲಿ/u);
+  assert.match(html, /ಕನ್ನಡ ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ/u);
   assert.match(app, /proofreader\.check\(text\)/u);
+  assert.match(app, /grammarReviewer\.check\(text\)/u);
+  assert.match(app, /data-grammar-accept/u);
   assert.doesNotMatch(app, /replaceIssue\(issue, issue\.options\[0\]\)/u);
+});
+
+test("grammar registry starts empty and never guesses corrections", () => {
+  const data = JSON.parse(read("studio/grammar-data.json"));
+  assert.equal(data.schemaVersion, 1);
+  assert.match(data.policy, /exact full-sentence corrections approved/u);
+  assert.deepEqual(data.rules, []);
+});
+
+test("grammar reviewer only suggests approved exact full-sentence rules", () => {
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
+  const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
+  const reviewer = new Reviewer({ schemaVersion: 1, rules: [
+    { id: "g1", reviewStatus: "approved", sentence: "ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ.", suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗುವನು.", explanation: "ಪರಿಶೀಲಿತ ಉದಾಹರಣೆ", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" },
+    { id: "g2", reviewStatus: "draft", sentence: "ಅವಳು ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ.", suggestion: "ಅವಳು ಶಾಲೆಗೆ ಹೋಗುವಳು.", explanation: "ಕರಡು", source: "ಕರಡು" }
+  ] });
+  assert.equal(reviewer.ruleCount, 1);
+  const exact = reviewer.check("ಮೊದಲ ವಾಕ್ಯ. ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ. ಕೊನೆಯ ವಾಕ್ಯ.");
+  assert.equal(exact.length, 1);
+  assert.equal(exact[0].surface, "ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ.");
+  assert.equal(exact[0].suggestion, "ಅವನು ಮನೆಗೆ ಹೋಗುವನು.");
+  assert.equal(reviewer.check("ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ ಇಂದು.").length, 0);
+  assert.equal(reviewer.check("ಅವಳು ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ.").length, 0);
+});
+
+test("conflicting grammar rules are rejected rather than guessed", () => {
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
+  const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
+  const sentence = "ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ.";
+  const reviewer = new Reviewer({ schemaVersion: 1, rules: [
+    { id: "g1", reviewStatus: "approved", sentence, suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗುವನು.", explanation: "ಒಂದು", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" },
+    { id: "g2", reviewStatus: "approved", sentence, suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗಿದನು.", explanation: "ಎರಡು", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" }
+  ] });
+  assert.equal(reviewer.ruleCount, 0);
+  assert.equal(reviewer.check(sentence).length, 0);
 });
 
 test("spelling registry is separate, reviewed-only, and starts without guessed corrections", () => {
