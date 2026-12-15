@@ -31,6 +31,12 @@ test("studio app and service worker parse as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(read("studio/sw.js")));
 });
 
+test("service worker cache version is bumped so stale spelling assets are replaced", () => {
+  const worker = read("studio/sw.js");
+  assert.match(worker, /accha-kannada-studio-v2/u);
+  assert.match(worker, /key !== CACHE_NAME.*caches\.delete\(key\)/u);
+});
+
 test("legacy export options stay disabled until verified profiles exist", () => {
   const html = read("studio/index.html");
   assert.match(html, /value="nudi" disabled/u);
