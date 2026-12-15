@@ -1,0 +1,71 @@
+# Kannada grammar review protocol
+
+## Purpose
+
+This document governs the research catalogue in `grammar-catalogue.json` and any future executable correction rules in `grammar-data.json`.
+
+The catalogue is a linguistic research aid. Its entries are **not executable corrections**. The Studio only acts on exact complete-sentence pairs placed in `grammar-data.json` with `reviewStatus: "approved"`.
+
+## Evidence base and scope
+
+The initial catalogue draws on:
+
+1. Harold F. Schiffman, *A Reference Grammar of Spoken Kannada* (1979). The work describes educated Bangalore/Mysore spoken Kannada and documents noun morphology, case, postpositions, verb paradigms and syntax.
+2. The University of Pennsylvania Kannada grammar materials, especially the noun phrase and syntax chapters. These provide examples and discussion of word order, dative subjects, case marking, agreement and postpositions.
+3. Karnatak University Dharwad's MA Linguistics Kannada Linguistics syllabus, which confirms the relevant areas for formal study: morphology, case markers, tense/person markers, clitics and syntax.
+
+These are descriptive foundations, not a complete grammar of every Kannada dialect, literary register, historical variety or government/media house style. Before a rule is activated, it must be checked against contemporary written Kannada and the intended editorial register.
+
+## Rule activation checklist
+
+A candidate correction may be moved into `grammar-data.json` only when all conditions below are met:
+
+- [ ] A qualified Kannada language editor or linguist has reviewed the source sentence and proposed correction.
+- [ ] The correction addresses a demonstrable grammatical error, not merely a stylistic preference, dialect choice, Sanskrit/Dravidian vocabulary preference or spelling issue.
+- [ ] The construction, verb class, tense/mood, case role and relevant noun class have been identified.
+- [ ] The rule has a concise Kannada explanation suitable for the writer.
+- [ ] A traceable source is recorded: grammar reference and section/page, editorial standard, or a documented expert decision.
+- [ ] Positive examples include the exact incorrect sentence and the approved correction.
+- [ ] Negative examples demonstrate valid alternatives that must not be flagged, including relevant dialectal, literary, honorific, ellipsis, focus and discourse forms.
+- [ ] Tests cover Unicode NFC, punctuation, whitespace, sentence boundaries and a longer sentence containing similar words.
+- [ ] At least two reviewers agree on the correction and its scope for publication use.
+- [ ] Conflicting corrections are resolved; otherwise the rule remains disabled.
+
+## Categories and current implementation limits
+
+| Category | What must be understood | Why a simple rule is unsafe |
+|---|---|---|
+| Sentence structure | Clause boundaries, SOV baseline, focus, ellipsis, predicate type | Kannada permits word-order variation, omitted subjects and nominal predicates. |
+| Verb agreement | Subject, person, number, gender, tense and mood | Agreement markers vary by paradigm; some constructions do not use ordinary nominative agreement. |
+| Case markers | Noun class, rationality, number, oblique stem and argument role | Accusative marking can be optional for some neuter objects; dative and genitive forms have allomorphy. |
+| Postpositions | Individual postposition, its case government and complement type | Different postpositions select different case forms; some are free or occur with participles. |
+| Verb morphology | Verb class, tense/mood, finite/non-finite status and irregular stems | There is no single suffix rule that safely generates all Kannada verb forms. |
+
+## Safety rules
+
+- Never flag a sentence only because it does not follow canonical SOV order.
+- Never require an overt subject in every sentence.
+- Never require accusative marking on every direct object.
+- Never assume every subject is nominative.
+- Never apply one agreement suffix table across all tenses, moods, dialects and honorific forms.
+- Never require all postpositions to follow the same case marker.
+- Never auto-apply a grammar suggestion.
+- Keep spelling, Accha Kannada vocabulary replacement and grammar correction as independent engines.
+- If a rule is uncertain, conflicting or outside its tested scope, do not show a suggestion.
+
+## How to add an approved rule
+
+Only after the checklist is complete, add an object to `grammar-data.json`:
+
+```json
+{
+  "id": "unique-rule-id",
+  "reviewStatus": "approved",
+  "sentence": "ಪರಿಶೀಲಿಸಿದ ತಪ್ಪಾದ ಪೂರ್ಣ ವಾಕ್ಯ.",
+  "suggestion": "ಪರಿಶೀಲಿಸಿ ಒಪ್ಪಿದ ಸರಿಯಾದ ಪೂರ್ಣ ವಾಕ್ಯ.",
+  "explanation": "ಬರಹಗಾರರಿಗೆ ಅರ್ಥವಾಗುವ ಚಿಕ್ಕ ಕನ್ನಡ ವಿವರಣೆ.",
+  "source": "ಗ್ರಂಥ/ವಿಭಾಗ/ಪುಟ ಅಥವಾ ದಾಖಲಿತ ಸಂಪಾದಕೀಯ ನಿರ್ಣಯ"
+}
+```
+
+The runtime currently matches complete sentences exactly. It does not generalize a correction to other sentences. This limitation is intentional until a morphology-aware, context-sensitive engine has a reliable Kannada test corpus.

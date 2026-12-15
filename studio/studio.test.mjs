@@ -109,3 +109,33 @@ test("spelling registry is separate, reviewed-only, and starts without guessed c
   assert.ok(data.knownWords.includes("ನೀವು"));
   assert.deepEqual(data.corrections, []);
 });
+
+test("grammar research catalogue is sourced, disabled, and separate from executable rules", () => {
+  const catalogue = JSON.parse(read("studio/grammar-catalogue.json"));
+  assert.equal(catalogue.schemaVersion, 1);
+  assert.match(catalogue.policy, /No catalogue entry is executable/u);
+  assert.ok(catalogue.references.length >= 3);
+  assert.ok(catalogue.entries.length >= 8);
+  for (const entry of catalogue.entries) {
+    assert.equal(entry.status, "research_only", entry.id);
+    assert.equal(entry.enabled, false, entry.id);
+    assert.ok(entry.sourceIds.length > 0, entry.id);
+    assert.ok(entry.guardrails.length > 0, entry.id);
+    assert.ok(entry.implementationGate, entry.id);
+  }
+  const ids = new Set(catalogue.entries.map(entry => entry.id));
+  assert.equal(ids.size, catalogue.entries.length);
+  const categories = new Set(catalogue.entries.map(entry => entry.category));
+  for (const category of ["sentence-structure", "verb-agreement", "case-markers", "postpositions", "verb-morphology"]) {
+    assert.ok(categories.has(category), category);
+  }
+});
+
+test("grammar review protocol requires positive and negative examples and editorial approval", () => {
+  const guide = read("studio/GRAMMAR_REVIEW_GUIDE.md");
+  assert.match(guide, /qualified Kannada language editor or linguist/u);
+  assert.match(guide, /Positive examples/u);
+  assert.match(guide, /Negative examples/u);
+  assert.match(guide, /two reviewers agree/u);
+  assert.match(guide, /Never flag a sentence only because it does not follow canonical SOV order/u);
+});
