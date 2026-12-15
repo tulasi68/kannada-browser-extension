@@ -1,6 +1,16 @@
-# KannadaWords Browser Writing Assistant
+# ತಿರುಳು (Tirulu) — Kannada Writing Workspace
 
-A companion browser extension for the [KannadaWords application](https://kannadawords.vercel.app/).
+**Product name:** ತಿರುಳು (Tirulu)  
+**Tagline:** ನಿಮ್ಮ ನುಡಿಗೆ ಕನ್ನಡದ ತಿರುಳು  
+**Descriptor:** ಅಚ್ಚ ಕನ್ನಡ ಬರಹಮನೆ
+
+ತಿರುಳು is a Kannada writing workspace: a growing set of tools to help people write, review and express themselves in Kannada. Its identity is positive and language-centred: bringing the depth and expressive resources of Kannada into everyday writing.
+
+The name **ತಿರುಳು** conveys essence, substance and the essential heart of something. The tagline **ನಿಮ್ಮ ನುಡಿಗೆ ಕನ್ನಡದ ತಿರುಳು** expresses the product's purpose: helping bring Kannada's own richness into the writer's words.
+
+The name is intended to work consistently across the browser extension, the standalone Studio, newsroom desktop workflows and possible institutional editions.
+
+Tirulu builds on the curated vocabulary maintained by the [KannadaWords application](https://kannadawords.vercel.app/).
 
 **Repository:** https://github.com/tulasi68/kannada-browser-extension  
 **Vocabulary source of truth:** https://github.com/tulasi68/Kannadawords
