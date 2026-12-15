@@ -20,15 +20,15 @@ Open [http://localhost:8000/studio/](http://localhost:8000/studio/).
 
 The editor accepts Unicode text from the operating system Kannada keyboard/IME, Nudi, or Baraha. Those external tools remain the sole owners of their keystrokes; this page does not hook or rewrite their keyboard input. Select the input source for your own reference. The selector does not attempt to detect whether Nudi or Baraha is installed.
 
-Built-in KGP and Baraha phonetic synthesis are not enabled in this first studio release: the mappings and editor transaction semantics still require verification. Likewise, legacy Nudi and Baraha font-encoding import/export remain disabled until authoritative, verified profiles and round-trip fixtures exist. ASCII or legacy-font text is never guessed to be Unicode.
+The built-in Baraha-style phonetic English-to-Kannada mode is available as an opt-in input method. Nudi and Baraha Unicode pass-through remain available. Legacy Nudi and Baraha font-encoding import/export remain disabled until authoritative, verified profiles and round-trip fixtures exist. ASCII or legacy-font text is never guessed to be Unicode.
 
 
 ## Baraha-style English-to-Kannada typing (initial milestone)
 
 - Select **Baraha-style English → Kannada typing** in the input-method selector to type Kannada phonetically with English letters.
-- The first milestone supports common consonant/vowel sequences and a small reviewed set of frequent word forms (for example, `namma` → `ನಮ್ಮ`, `kannada` → `ಕನ್ನಡ`, `nanna hesaru` → `ನನ್ನ ಹೆಸರು`, and `bharatada` → `ಭಾರತದ`).
+- Supports practical phonetic sequences for Kannada vowels, consonants, aspirates, selected retroflex capitals, conjuncts, and common word forms (for example, `namma` → `ನಮ್ಮ`, `kannada` → `ಕನ್ನಡ`, `nanna hesaru` → `ನನ್ನ ಹೆಸರು`, `neeru` → `ನೀರು`, and `bharatada` → `ಭಾರತದ`).
 - Typing a space commits the current phonetic word. Backspace edits the active Roman input buffer. Pasting Unicode Kannada remains supported.
-- This is a **Baraha-style starter transliterator**, not a claim of complete compatibility with the commercial Baraha keyboard layout or every Baraha spelling convention. The mappings will be expanded only with tested examples.
+- This is a **phonetic transliterator inspired by common Baraha-style spellings**, not a claim of complete compatibility with the commercial Baraha keyboard layout or every Baraha spelling convention. Uppercase `T`, `D`, `N`, `L`, and `Sh` distinguish selected retroflex sounds. Unknown characters are preserved. The mappings will be expanded only with tested examples.
 - The transliterator lives in its own `baraha-transliteration.js` module. The vocabulary trie, spelling reviewer, grammar reviewer and their data are not modified by this feature.
 - The existing System/OS IME, Nudi pass-through and Baraha Unicode pass-through modes remain available. The new mode is opt-in.
 
