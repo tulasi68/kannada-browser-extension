@@ -160,7 +160,8 @@
       const description = document.createElement("div");
       const word = document.createElement("strong"); word.textContent = issue.surface;
       const suggestion = document.createElement("span"); suggestion.className = "proof-suggestion"; suggestion.textContent = " → " + issue.suggestion;
-      const note = document.createElement("small"); note.textContent = "ಪರಿಶೀಲಿತ ಕಾಗುಣಿತ · ಪರಿಶೀಲಿಸಿ";
+      const note = document.createElement("small");
+      note.textContent = (issue.reviewStatus === "candidate" ? "ಸಂಪಾದಕೀಯ ಕರಡು — ಸಂದರ್ಭ ಪರಿಶೀಲಿಸಿ · " : "ಪರಿಶೀಲಿತ ನಿಯಮ · ") + issue.explanation + " · " + issue.source;
       description.append(word, suggestion, note);
       const actions = document.createElement("div"); actions.className = "proof-actions";
       const accept = document.createElement("button"); accept.type = "button"; accept.textContent = "ತಿದ್ದು"; accept.dataset.proofAccept = String(index);
