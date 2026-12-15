@@ -1,69 +1,89 @@
 (() => {
   "use strict";
 
+  // Practical, opt-in phonetic transliteration. Longest matches win.
+  // Uppercase T/D/N/L/Sh distinguish retroflex sounds in Baraha-style typing.
   const VOWELS = {
-    a: ["ಅ", ""], aa: ["ಆ", "ಾ"], A: ["ಆ", "ಾ"], i: ["ಇ", "ಿ"], ii: ["ಈ", "ೀ"], I: ["ಈ", "ೀ"],
-    u: ["ಉ", "ು"], uu: ["ಊ", "ೂ"], U: ["ಊ", "ೂ"], e: ["ಎ", "ೆ"], E: ["ಏ", "ೇ"],
-    ai: ["ಐ", "ೈ"], o: ["ಒ", "ೊ"], O: ["ಓ", "ೋ"], au: ["ಔ", "ೌ"]
+    aa:["ಆ","ಾ"], A:["ಆ","ಾ"], a:["ಅ",""],
+    ii:["ಈ","ೀ"], ee:["ಈ","ೀ"], I:["ಈ","ೀ"], i:["ಇ","ಿ"],
+    uu:["ಊ","ೂ"], oo:["ಊ","ೂ"], U:["ಊ","ೂ"], u:["ಉ","ು"],
+    ai:["ಐ","ೈ"], e:["ಎ","ೆ"], E:["ಏ","ೇ"], ē:["ಏ","ೇ"],
+    au:["ಔ","ೌ"], o:["ಒ","ೊ"], O:["ಓ","ೋ"]
   };
   const CONSONANTS = {
-    kh:"ಖ", gh:"ಘ", ch:"ಚ", chh:"ಛ", jh:"ಝ", Th:"ಠ", Dh:"ಢ", th:"ಥ", dh:"ಧ",
-    ph:"ಫ", bh:"ಭ", sh:"ಶ", Sh:"ಷ", ng:"ಙ", ny:"ಞ",
-    k:"ಕ", g:"ಗ", c:"ಚ", j:"ಜ", T:"ಟ", D:"ಡ", N:"ಣ", t:"ತ", d:"ದ",
-    n:"ನ", p:"ಪ", b:"ಬ", m:"ಮ", y:"ಯ", r:"ರ", R:"ಱ", l:"ಲ", L:"ಳ",
-    v:"ವ", w:"ವ", s:"ಸ", h:"ಹ", f:"ಫ", q:"ಕ", x:"ಕ್ಷ"
+    ksh:"ಕ್ಷ", kSh:"ಕ್ಷ", jny:"ಜ್ಞ", dny:"ಜ್ಞ",
+    kh:"ಖ", gh:"ಘ", chh:"ಛ", ch:"ಚ", jh:"ಝ",
+    Th:"ಠ", Dh:"ಢ", th:"ಥ", dh:"ಧ", ph:"ಫ", bh:"ಭ",
+    Sh:"ಷ", sh:"ಶ", ng:"ಙ", ny:"ಞ",
+    k:"ಕ", g:"ಗ", c:"ಚ", j:"ಜ", T:"ಟ", D:"ಡ", N:"ಣ",
+    t:"ತ", d:"ದ", n:"ನ", p:"ಪ", b:"ಬ", m:"ಮ", y:"ಯ",
+    r:"ರ", R:"ಱ", l:"ಲ", L:"ಳ", v:"ವ", w:"ವ", s:"ಸ",
+    h:"ಹ", f:"ಫ", q:"ಕ", x:"ಕ್ಷ"
   };
-  const ALIASES = new Map([
-    ["kannada", "ಕನ್ನಡ"], ["kannadada", "ಕನ್ನಡದ"], ["kannadakke", "ಕನ್ನಡಕ್ಕೆ"],
-    ["bharata", "ಭಾರತ"], ["bharatada", "ಭಾರತದ"], ["bharatakke", "ಭಾರತಕ್ಕೆ"],
-    ["namma", "ನಮ್ಮ"], ["nanna", "ನನ್ನ"], ["hesaru", "ಹೆಸರು"],
-    ["naadu", "ನಾಡು"], ["bhavishya", "ಭವಿಷ್ಯ"], ["enu", "ಏನು"],
-    ["neevu", "ನೀವು"], ["nivu", "ನೀವು"], ["ಮನೆ", "ಮನೆ"]
-  ]);
+  const MARKS = { M:"ಂ", H:"ಃ", "~M":"ँ" };
+  const ALIASES = new Map(Object.entries({
+    kannada:"ಕನ್ನಡ", kannadada:"ಕನ್ನಡದ", kannadakke:"ಕನ್ನಡಕ್ಕೆ",
+    bharata:"ಭಾರತ", bharatada:"ಭಾರತದ", bharatakke:"ಭಾರತಕ್ಕೆ",
+    namma:"ನಮ್ಮ", nanna:"ನನ್ನ", nimma:"ನಿಮ್ಮ", nimma:"ನಿಮ್ಮ",
+    hesaru:"ಹೆಸರು", naanu:"ನಾನು", naavu:"ನಾವು", neevu:"ನೀವು",
+    nivu:"ನೀವು", avanu:"ಅವನು", avalu:"ಅವಳು", avaru:"ಅವರು",
+    mane:"ಮನೆ", manege:"ಮನೆಗೆ", neeru:"ನೀರು", hannu:"ಹಣ್ಣು",
+    haalu:"ಹಾಲು", amma:"ಅಮ್ಮ", appa:"ಅಪ್ಪ", akka:"ಅಕ್ಕ",
+    anna:"ಅಣ್ಣ", makkaLu:"ಮಕ್ಕಳು", makklu:"ಮಕ್ಕಳು",
+    bhavishya:"ಭವಿಷ್ಯ", naadu:"ನಾಡು", enu:"ಏನು",
+    ide:"ಇದೆ", illa:"ಇಲ್ಲ", endu:"ಎಂದು", matte:"ಮತ್ತೆ",
+    mattonme:"ಮತ್ತೊಮ್ಮೆ", kannadadalli:"ಕನ್ನಡದಲ್ಲಿ"
+  }));
 
-  function tokenize(input) {
-    const parts = [];
-    for (let i = 0; i < input.length;) {
-      const rest = input.slice(i);
-      let match = null, value = null;
-      for (const key of Object.keys(VOWELS).sort((a, b) => b.length - a.length)) {
-        if (rest.startsWith(key)) { match = key; value = { type: "vowel", key }; break; }
-      }
-      if (!match) {
-        for (const key of Object.keys(CONSONANTS).sort((a, b) => b.length - a.length)) {
-          if (rest.startsWith(key)) { match = key; value = { type: "consonant", value: CONSONANTS[key] }; break; }
-        }
-      }
-      if (!match) { parts.push({ type: "literal", value: input[i] }); i++; }
-      else { parts.push(value); i += match.length; }
-    }
-    return parts;
-  }
+  const VOWEL_KEYS = Object.keys(VOWELS).sort((a,b)=>b.length-a.length);
+  const CONSONANT_KEYS = Object.keys(CONSONANTS).sort((a,b)=>b.length-a.length);
+  const MARK_KEYS = Object.keys(MARKS).sort((a,b)=>b.length-a.length);
 
   function transliterateWord(input) {
-    const source = String(input || "");
+    const source = String(input ?? "");
     if (!source) return "";
     const alias = ALIASES.get(source.toLowerCase());
     if (alias) return alias;
-    const parts = tokenize(source);
-    let output = "", pendingConsonant = false;
-    for (const part of parts) {
-      if (part.type === "consonant") {
-        if (pendingConsonant) output += "್";
-        output += part.value;
-        pendingConsonant = true;
-      } else if (part.type === "vowel") {
-        const vowel = VOWELS[part.key];
+
+    let output = "", pendingConsonant = false, i = 0;
+    while (i < source.length) {
+      const rest = source.slice(i);
+      let key = VOWEL_KEYS.find(item => rest.startsWith(item));
+      if (key) {
+        const vowel = VOWELS[key];
         output += pendingConsonant ? vowel[1] : vowel[0];
         pendingConsonant = false;
-      } else {
-        if (pendingConsonant) pendingConsonant = false;
-        output += part.value;
+        i += key.length;
+        continue;
       }
+      key = CONSONANT_KEYS.find(item => rest.startsWith(item));
+      if (key) {
+        if (pendingConsonant) output += "್";
+        output += CONSONANTS[key];
+        pendingConsonant = true;
+        i += key.length;
+        continue;
+      }
+      key = MARK_KEYS.find(item => rest.startsWith(item));
+      if (key) {
+        output += MARKS[key];
+        pendingConsonant = false;
+        i += key.length;
+        continue;
+      }
+      const char = source[i++];
+      // Unknown characters are preserved rather than silently discarded.
+      output += char;
+      pendingConsonant = false;
     }
     return output.normalize("NFC");
   }
 
-  globalThis.BarahaKannadaTransliterator = Object.freeze({ transliterateWord });
-  if (typeof module !== "undefined" && module.exports) module.exports = { transliterateWord };
+  function transliterateText(input) {
+    return String(input ?? "").replace(/[A-Za-z~]+/gu, word => transliterateWord(word));
+  }
+
+  const api = Object.freeze({ transliterateWord, transliterateText });
+  globalThis.BarahaKannadaTransliterator = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
