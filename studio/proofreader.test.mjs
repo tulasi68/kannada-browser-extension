@@ -93,6 +93,20 @@ test("sentence-derived typo entries are offered only in their reviewed context",
   assert.deepEqual(checker.check("ದಕ್ಷಣದ ಪ್ರದೇಶಕ್ಕೆ ಹೋಗಬೇಕು"), []);
   assert.deepEqual(checker.check("ಅವಳು ಗತ್ತಾ ಎಂದು ಕೇಳಿದಳು"), []);
   assert.deepEqual(checker.check("ನಾನು ಯಕೆ ಬಂದೆ?"), []);
+
+  // The approved phrase may occur in one sentence, but it must not authorize
+  // the same typo when it appears again in a different sentence.
+  const repeated = checker.check(
+    "ನಾನು ದಕ್ಷಣದ ಕಡೆ ಹೋಗತ್ತಿದ್ದೆ. ದಕ್ಷಣದ ಪ್ರದೇಶಕ್ಕೆ ಹೋಗಬೇಡ."
+  ).filter(item => item.type === "spelling");
+  assert.equal(repeated.length, 1);
+  assert.equal(repeated[0].surface, "ದಕ್ಷಣದ");
+  assert.equal(repeated[0].start, "ನಾನು ".length);
+  assert.equal(
+    checker.check("ನಾನು ದಕ್ಷಣದ ಕಡೆ ಹೋಗತ್ತಿದ್ದೆ. ನಂತರ ದಕ್ಷಣದ ಕಡೆ ತಿರುಗಿದೆ.")
+      .filter(item => item.type === "spelling").length,
+    2
+  );
 });
 
 test("valid colloquial and literary forms are not changed by unrelated corrections", () => {

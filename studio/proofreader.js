@@ -96,10 +96,19 @@
         if (this.valid.has(word)) continue;
         const reviewed = this.corrections.get(word);
         if (!reviewed) continue;
-        // Context-scoped entries are usable only when their reviewed surrounding phrase
-        // is present in the current text. This prevents sentence-derived typos becoming
-        // unconditional global replacements.
-        if (reviewed.contextPhrase && !source.normalize("NFC").includes(reviewed.contextPhrase)) continue;
+        // Anchor a context-scoped correction to this exact token occurrence.
+        // Merely finding the phrase elsewhere in the document must not authorize
+        // correcting the same token in another sentence.
+        if (reviewed.contextPhrase) {
+          const phrase = reviewed.contextPhrase;
+          const tokenOffsetInPhrase = phrase.indexOf(word);
+          if (tokenOffsetInPhrase < 0) continue;
+          const normalizedSource = source.normalize("NFC");
+          const normalizedTokenStart = source.slice(0, match.index).normalize("NFC").length;
+          const phraseStart = normalizedTokenStart - tokenOffsetInPhrase;
+          if (phraseStart < 0 ||
+              normalizedSource.slice(phraseStart, phraseStart + phrase.length) !== phrase) continue;
+        }
         findings.push({
           type: "spelling",
           kind: "reviewed",

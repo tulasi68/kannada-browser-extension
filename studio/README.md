@@ -76,7 +76,7 @@ The exact-sentence matcher treats a quoted question followed by the Kannada quot
 
 ### Spelling review — phase 1 safeguards
 
-- Sentence-derived typo pairs carry a `contextPhrase` and are suppressed outside that reviewed phrase.
-- Context phrases are a safety boundary, not a claim that the correction is universally valid. Writers still approve every change.
+- Sentence-derived typo pairs carry a `contextPhrase` and are authorized only when that exact phrase is anchored to the specific token occurrence being reviewed.
+- A matching phrase elsewhere in the document cannot authorize the same typo in another sentence. Context phrases are a safety boundary, not a claim that the correction is universally valid. Writers still approve every change.
 - Do not add broad vowel/consonant substitution rules or fuzzy edit-distance guesses. Add a general correction only after checking its intended meaning, accepted variants, and negative examples against real Kannada usage.
 - Tests cover both the submitted sentence and unrelated sentences containing the same token, to reduce false positives.
