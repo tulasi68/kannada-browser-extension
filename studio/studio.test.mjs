@@ -269,6 +269,7 @@ test("phonetic input remains opt-in and does not replace the existing input mode
   assert.match(html, /value="nudi"/u);
   assert.match(html, /value="baraha"/u);
   assert.match(html, /value="baraha-phonetic"/u);
+  assert.match(html, /<script src="\.\/baraha-transliteration\.js"><\/script>\s*<script src="\.\/app\.js"><\/script>/u);
   assert.match(app, /new AccagannadaTrie\(\)/u);
   assert.match(app, /editor\.selectionStart !== editor\.selectionEnd/u);
   assert.match(app, /proofreader\.check\(text, \{ includeMorphology: true \}\)/u);
