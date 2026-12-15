@@ -35,7 +35,7 @@ test("studio app and service worker parse as JavaScript", () => {
 
 test("service worker cache version is bumped so stale spelling assets are replaced", () => {
   const worker = read("studio/sw.js");
-  assert.match(worker, /accha-kannada-studio-v3/u);
+  assert.match(worker, /accha-kannada-studio-v4/u);
   assert.match(worker, /key !== CACHE_NAME.*caches\.delete\(key\)/u);
 });
 
@@ -75,7 +75,7 @@ test("grammar reviewer only suggests approved exact full-sentence rules", () => 
   const sandbox = { module: { exports: {} }, globalThis: {} };
   vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
   const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
-  const reviewer = new Reviewer({ schemaVersion: 1, rules: [
+  const reviewer = new Reviewer({ schemaVersion: 2, rules: [
     { id: "g1", reviewStatus: "approved", sentence: "ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ.", suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗುವನು.", explanation: "ಪರಿಶೀಲಿತ ಉದಾಹರಣೆ", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" },
     { id: "g2", reviewStatus: "draft", sentence: "ಅವಳು ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ.", suggestion: "ಅವಳು ಶಾಲೆಗೆ ಹೋಗುವಳು.", explanation: "ಕರಡು", source: "ಕರಡು" }
   ] });
@@ -93,7 +93,7 @@ test("conflicting grammar rules are rejected rather than guessed", () => {
   vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
   const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
   const sentence = "ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ.";
-  const reviewer = new Reviewer({ schemaVersion: 1, rules: [
+  const reviewer = new Reviewer({ schemaVersion: 2, rules: [
     { id: "g1", reviewStatus: "approved", sentence, suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗುವನು.", explanation: "ಒಂದು", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" },
     { id: "g2", reviewStatus: "approved", sentence, suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗಿದನು.", explanation: "ಎರಡು", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" }
   ] });
@@ -165,6 +165,38 @@ test("expanded grammar corpus covers high-risk constructions without asserting u
   vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
   const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
   assert.equal(new Reviewer(data).ruleCount, 0);
+});
+
+
+test("grammar reviewer exposes exact sentence candidates separately from approved rules", () => {
+  const data = JSON.parse(read("studio/grammar-data.json"));
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
+  const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
+  const reviewer = new Reviewer(data);
+  assert.equal(reviewer.ruleCount, 0);
+  assert.equal(reviewer.candidateCount, 1);
+  const candidate = data.suggestions[0];
+  const multiline = candidate.sentence.replace("ಟ್ರಂಪ್‌ ", "ಟ್ರಂಪ್‌ \\n");
+  const findings = reviewer.check(multiline);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].reviewStatus, "candidate");
+  assert.equal(findings[0].surface, multiline);
+  assert.equal(findings[0].suggestion, candidate.suggestion);
+  assert.equal(reviewer.check(candidate.sentence + " ಹೆಚ್ಚುವರಿ ಪದಗಳು").length, 0);
+});
+
+test("candidate grammar suggestions require exact matches and remain distinct from approved rules", () => {
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
+  const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
+  const reviewer = new Reviewer({ schemaVersion: 2, rules: [], suggestions: [
+    { id: "draft-1", reviewStatus: "candidate", sentence: "ಅವರು ಮನೆಗೆ ಹೋದರು.", suggestion: "ಅವರು ಮನೆಗೆ ತೆರಳಿದರು.", explanation: "ಕರಡು", source: "ಬಳಕೆದಾರರ ಸಲಹೆ" }
+  ] });
+  assert.equal(reviewer.ruleCount, 0);
+  assert.equal(reviewer.candidateCount, 1);
+  assert.equal(reviewer.check("ಅವರು ಮನೆಗೆ ಹೋದರು.").length, 1);
+  assert.equal(reviewer.check("ಅವರು ಮನೆಗೆ ಹೋಗಿ ಮನೆಗೆ ಹೋದರು.").length, 0);
 });
 
 test("first user-submitted grammar example is preserved as a non-executable editorial candidate", () => {
