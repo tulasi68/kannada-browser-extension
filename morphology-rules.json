@@ -1,5 +1,68 @@
 {
   "schemaVersion": 1,
-  "policy": "No generic suffix rules are enabled by default. Add a rule only with reviewed Kannada source/target paradigms and regression examples.",
-  "approvedRootParadigms": []
+  "policy": "Deterministic rules only. No generic suffix auto-rewrites without paradigm validation; agreement and sandhi rules are advisory until verified against regression fixtures.",
+  "approvedRootParadigms": [
+    {
+      "id": "noun-vibhakti-standard",
+      "pos": "noun",
+      "stemClass": "kannada-noun",
+      "suffixes": [
+        { "tag": "ACC", "form": "ನ್ನು", "sandhi": "u-drop" },
+        { "tag": "DAT", "form": "ಗೆ", "sandhi": "governed" },
+        { "tag": "DAT_ALT", "form": "ಕ್ಕೆ", "sandhi": "governed" },
+        { "tag": "LOC", "form": "ಲ್ಲಿ", "sandhi": "governed" },
+        { "tag": "GEN", "form": "ನ", "sandhi": "governed" },
+        { "tag": "GEN_PL", "form": "ಗಳ", "sandhi": "governed" },
+        { "tag": "INS", "form": "ಿಂದ", "sandhi": "governed" },
+        { "tag": "PL", "form": "ಗಳು", "sandhi": "governed" }
+      ],
+      "examples": {
+        "positive": ["ಮನೆ -> ಮನೆಯನ್ನು", "ಪುಸ್ತಕ -> ಪುಸ್ತಕಗಳು"],
+        "negative": ["ಮರ -> ಮರನ್ನು"]
+      }
+    }
+  ],
+  "sandhiChecks": [
+    {
+      "id": "zwj-zwnj-consistency",
+      "severity": "hint",
+      "confidence": "deterministic",
+      "description": "Flag zero-width joiner/non-joiner characters inside Kannada tokens for inspection."
+    }
+  ],
+  "agreementRules": [
+    {
+      "id": "duplicate-adjacent-token",
+      "scope": "clause",
+      "confidence": "rule-review",
+      "kind": "agreement",
+      "message": "ಸತತವಾಗಿ ಒಂದೇ ಪದ ಪುನರಾವರ್ತನೆಯಾಗಿದೆ"
+    },
+    {
+      "id": "pronoun-finite-verb-person-number",
+      "scope": "clause-tail",
+      "confidence": "rule-review",
+      "kind": "agreement",
+      "pairs": [
+        {
+          "subjects": ["ನಾನು"],
+          "disallowedEndings": ["ರು", "ತ್ತಾರೆ", "ತ್ತೀರಿ", "ತ್ತೇವೆ"],
+          "suggestedEnding": "ುತ್ತೇನೆ",
+          "message": "ನಾನು ಕರ್ತೃವಿಗೆ ತಕ್ಕ ಕ್ರಿಯಾಪದದ ಅಂತ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ"
+        },
+        {
+          "subjects": ["ನಾವು"],
+          "disallowedEndings": ["ುತ್ತೇನೆ", "ುತ್ತೀಯೆ", "ತ್ತಾರೆ", "ತ್ತಾಳೆ"],
+          "suggestedEnding": "ುತ್ತೇವೆ",
+          "message": "ನಾವು ಕರ್ತೃವಿಗೆ ತಕ್ಕ ಕ್ರಿಯಾಪದದ ಅಂತ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ"
+        },
+        {
+          "subjects": ["ಅವರು", "ಅವು"],
+          "disallowedEndings": ["ುತ್ತೇನೆ", "ುತ್ತೀಯೆ", "ತ್ತೇವೆ"],
+          "suggestedEnding": "ುತ್ತಾರೆ",
+          "message": "ಬಹುವಚನ/ಗೌರವ ಕರ್ತೃವಿಗೆ ತಕ್ಕ ಕ್ರಿಯಾಪದದ ಅಂತ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ"
+        }
+      ]
+    }
+  ]
 }
