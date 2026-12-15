@@ -44,3 +44,12 @@ This is a standalone editor milestone, not a full Nudi/Baraha replacement. It pr
 - `GRAMMAR_REVIEW_GUIDE.md` defines the evidence, native-editor review and test requirements before any rule can be activated.
 - Grammar suggestions are shown separately and require explicit writer approval; ignoring a suggestion leaves the text unchanged. Spelling rules and Accha Kannada vocabulary entries cannot create grammar findings.
 - Text processing stays local to the browser.
+
+
+### Sentence-specific grammar suggestions
+
+- Grammar review can show two separate kinds of findings: approved exact-sentence rules and explicitly labelled editorial candidates.
+- Editorial candidates are limited to the exact submitted sentence after Unicode NFC and whitespace normalization. They are not general grammar rules and do not count as approved rules.
+- Candidates are visibly labelled “ಸಂಪಾದಕೀಯ ಕರಡು — ಸಂದರ್ಭ ಪರಿಶೀಲಿಸಿ”. The writer may accept or ignore them; no correction is applied automatically.
+- The first candidate is a proposed editorial rewrite of a user-submitted sentence. It adds the intended phrase “ದೇಶದ ಹಿತಾಸಕ್ತಿ” and therefore remains provisional until the original news context is checked.
+- Newlines inside a sentence are treated as whitespace for matching, while the editor's original text span is preserved for safe replacement.
