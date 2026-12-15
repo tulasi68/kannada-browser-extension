@@ -1,6 +1,10 @@
-# Accha Kannada Studio
+# ತಿರುಳು (Tirulu) — ಅಚ್ಚ ಕನ್ನಡ ಬರಹಮನೆ
 
-A standalone, offline-capable-in-use Kannada writing workspace built by adapting the Gemini-supplied editor interface and using the repository's existing KannadaWords browser vocabulary bundle.
+**Tagline:** ನಿಮ್ಮ ನುಡಿಗೆ ಕನ್ನಡದ ತಿರುಳು
+
+ತಿರುಳು (Tirulu) is the product name for this Kannada writing workspace. **ಅಚ್ಚ ಕನ್ನಡ ಬರಹಮನೆ** describes the Studio experience. The name and tagline are intended to remain consistent across the browser extension, Studio and future editions.
+
+A standalone, offline-capable-in-use Kannada writing workspace built by adapting the editor interface and using the repository's existing KannadaWords browser vocabulary bundle.
 
 ## Run locally
 
