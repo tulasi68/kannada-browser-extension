@@ -50,7 +50,7 @@ This is a standalone editor milestone, not a full Nudi/Baraha replacement. It pr
 - The local proofreader treats indexed input words, primary forms, alternatives and separately listed common words as known forms.
 - Similarity to an Accha Kannada vocabulary entry never creates a spelling suggestion. Unknown words are left alone.
 - A spelling suggestion is shown only for an exact typo form with one explicitly reviewed correction in `spelling-data.json`; conflicting corrections and corrections whose target is not trusted are rejected.
-- The spelling registry starts with no correction pairs. This deliberately suppresses unverified suggestions such as ಮೋದಿ → ಮಂದಿ, ಎಂದು → ಎಂದೂ, ನೀವು → ನೀರು, ಅದು → ಐದು and ನಮ್ಮ → ನಿಮ್ಮ.
+- The spelling registry contains a small initial set of reviewed entries. The five corrections derived from one user sentence are now context-scoped: they are offered only when their reviewed surrounding phrase is present, not as unconditional global replacements. New general-purpose corrections require independent evidence and positive/negative tests.
 - The writer can accept or ignore each reviewed suggestion. The editor never auto-corrects. Accha Kannada alternatives remain a separate feature.
 - Morphological suffix recognition is not enabled. Grammar review is a separate engine in `grammar-review.js`, with its own `grammar-data.json` registry. It matches only complete sentences exactly; each rule must carry an approved review status, an explanation, and a source. Conflicting rules are rejected. No fuzzy, suffix-based, or generative grammar inference is used.
 - The grammar registry intentionally starts empty. The interface says so and produces no grammar suggestions until a Kannada editorial reviewer approves exact sentence-level rules with positive and negative test examples.
@@ -72,3 +72,11 @@ This is a standalone editor milestone, not a full Nudi/Baraha replacement. It pr
 ### Quoted questions in grammar review
 
 The exact-sentence matcher treats a quoted question followed by the Kannada quotative marker “ಎಂದು” as part of the containing sentence. This allows a sentence-specific editorial candidate to match the whole reporting sentence without splitting at the question mark inside the quotation. Candidates remain provisional and exact-match only.
+
+
+### Spelling review — phase 1 safeguards
+
+- Sentence-derived typo pairs carry a `contextPhrase` and are suppressed outside that reviewed phrase.
+- Context phrases are a safety boundary, not a claim that the correction is universally valid. Writers still approve every change.
+- Do not add broad vowel/consonant substitution rules or fuzzy edit-distance guesses. Add a general correction only after checking its intended meaning, accepted variants, and negative examples against real Kannada usage.
+- Tests cover both the submitted sentence and unrelated sentences containing the same token, to reduce false positives.
