@@ -98,7 +98,7 @@ test("conflicting grammar rules are rejected rather than guessed", () => {
     { id: "g2", reviewStatus: "approved", sentence, suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗಿದನು.", explanation: "ಎರಡು", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" }
   ] });
   assert.equal(reviewer.ruleCount, 0);
-  assert.deepEqual(reviewer.check(sentence), []);
+  assert.equal(reviewer.check(sentence).length, 0);
 });
 
 test("spelling registry is separate, reviewed-only, and starts without guessed corrections", () => {
