@@ -20,7 +20,8 @@ test("studio uses the canonical repository vocabulary shards, not Gemini CSV imp
   const app = read("studio/app.js");
   assert.match(app, /fetch\("\.\.\/vocabulary\.json"\)/u);
   assert.match(app, /index\.shards\.map/u);
-  assert.match(app, /new KannadaProofreader\(entries\)/u);
+  assert.match(app, /new KannadaProofreader\(entries, spellingData\)/u);
+  assert.match(app, /fetch\("\.\/spelling-data\.json"\)/u);
   assert.match(app, /lookupExact\(surface\)/u);
   assert.doesNotMatch(app, /accha_kannada_expansion_batch1_300|vocabulary\.csv/u);
 });
@@ -51,4 +52,13 @@ test("proofreading stays suggestion-only and grammar is not claimed as active", 
   assert.match(html, /ವ್ಯಾಕರಣ ಪರಿಶೀಲನೆ ಮುಂದಿನ ಹಂತದಲ್ಲಿ/u);
   assert.match(app, /proofreader\.check\(text\)/u);
   assert.doesNotMatch(app, /replaceIssue\(issue, issue\.options\[0\]\)/u);
+});
+
+test("spelling registry is separate, reviewed-only, and starts without guessed corrections", () => {
+  const data = JSON.parse(read("studio/spelling-data.json"));
+  assert.equal(data.schemaVersion, 1);
+  assert.match(data.policy, /editorially reviewed/u);
+  assert.ok(data.knownWords.includes("ಮೋದಿ"));
+  assert.ok(data.knownWords.includes("ನೀವು"));
+  assert.deepEqual(data.corrections, []);
 });
