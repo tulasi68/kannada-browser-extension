@@ -32,7 +32,7 @@
     anna:"ಅಣ್ಣ", makkaLu:"ಮಕ್ಕಳು", makklu:"ಮಕ್ಕಳು",
     bhavishya:"ಭವಿಷ್ಯ", naadu:"ನಾಡು", enu:"ಏನು",
     ide:"ಇದೆ", illa:"ಇಲ್ಲ", endu:"ಎಂದು", matte:"ಮತ್ತೆ",
-    mattonme:"ಮತ್ತೊಮ್ಮೆ", kannadadalli:"ಕನ್ನಡದಲ್ಲಿ"
+    mattonme:"ಮತ್ತೊಮ್ಮೆ", kannadadalli:"ಕನ್ನಡದಲ್ಲಿ", jnyana:"ಜ್ಞಾನ", jnana:"ಜ್ಞಾನ"
   }));
 
   const VOWEL_KEYS = Object.keys(VOWELS).sort((a,b)=>b.length-a.length);
