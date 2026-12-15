@@ -40,5 +40,7 @@ This is a standalone editor milestone, not a full Nudi/Baraha replacement. It pr
 - The writer can accept or ignore each reviewed suggestion. The editor never auto-corrects. Accha Kannada alternatives remain a separate feature.
 - Morphological suffix recognition is not enabled. Grammar review is a separate engine in `grammar-review.js`, with its own `grammar-data.json` registry. It matches only complete sentences exactly; each rule must carry an approved review status, an explanation, and a source. Conflicting rules are rejected. No fuzzy, suffix-based, or generative grammar inference is used.
 - The grammar registry intentionally starts empty. The interface says so and produces no grammar suggestions until a Kannada editorial reviewer approves exact sentence-level rules with positive and negative test examples.
+- `grammar-catalogue.json` records sourced research topics, exceptions and implementation gates for sentence structure, verb agreement, case markers, postpositions and verb morphology. Every catalogue item is research-only and disabled; it cannot generate a correction.
+- `GRAMMAR_REVIEW_GUIDE.md` defines the evidence, native-editor review and test requirements before any rule can be activated.
 - Grammar suggestions are shown separately and require explicit writer approval; ignoring a suggestion leaves the text unchanged. Spelling rules and Accha Kannada vocabulary entries cannot create grammar findings.
 - Text processing stays local to the browser.
