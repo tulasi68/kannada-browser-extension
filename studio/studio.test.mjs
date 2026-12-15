@@ -66,9 +66,11 @@ test("spelling and grammar are separate, suggestion-only review engines", () => 
 
 test("grammar registry starts empty and never guesses corrections", () => {
   const data = JSON.parse(read("studio/grammar-data.json"));
-  assert.equal(data.schemaVersion, 1);
-  assert.match(data.policy, /exact full-sentence corrections approved/u);
+  assert.equal(data.schemaVersion, 2);
+  assert.match(data.policy, /exact full-sentence matches/u);
   assert.deepEqual(data.rules, []);
+  assert.equal(data.suggestions.length, 1);
+  assert.equal(data.suggestions[0].reviewStatus, "candidate");
 });
 
 test("grammar reviewer only suggests approved exact full-sentence rules", () => {
@@ -78,7 +80,7 @@ test("grammar reviewer only suggests approved exact full-sentence rules", () => 
   const reviewer = new Reviewer({ schemaVersion: 2, rules: [
     { id: "g1", reviewStatus: "approved", sentence: "ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ.", suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗುವನು.", explanation: "ಪರಿಶೀಲಿತ ಉದಾಹರಣೆ", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" },
     { id: "g2", reviewStatus: "draft", sentence: "ಅವಳು ಶಾಲೆಗೆ ಹೋಗುತ್ತಾಳೆ.", suggestion: "ಅವಳು ಶಾಲೆಗೆ ಹೋಗುವಳು.", explanation: "ಕರಡು", source: "ಕರಡು" }
-  ] });
+  ], suggestions: [] });
   assert.equal(reviewer.ruleCount, 1);
   const exact = reviewer.check("ಮೊದಲ ವಾಕ್ಯ. ಅವನು ಮನೆಗೆ ಹೋಗುತ್ತಾನೆ. ಕೊನೆಯ ವಾಕ್ಯ.");
   assert.equal(exact.length, 1);
@@ -96,7 +98,7 @@ test("conflicting grammar rules are rejected rather than guessed", () => {
   const reviewer = new Reviewer({ schemaVersion: 2, rules: [
     { id: "g1", reviewStatus: "approved", sentence, suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗುವನು.", explanation: "ಒಂದು", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" },
     { id: "g2", reviewStatus: "approved", sentence, suggestion: "ಅವನು ಮನೆಗೆ ಹೋಗಿದನು.", explanation: "ಎರಡು", source: "ಸಂಪಾದಕೀಯ ಪರಿಶೀಲನೆ" }
-  ] });
+  ], suggestions: [] });
   assert.equal(reviewer.ruleCount, 0);
   assert.equal(reviewer.check(sentence).length, 0);
 });
