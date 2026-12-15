@@ -54,7 +54,8 @@
         }
         this.corrections.set(wrong, {
           correct,
-          note: normalize(item.note || "ಪರಿಶೀಲಿತ ಕಾಗುಣಿತ ತಿದ್ದುಪಡಿ")
+          note: normalize(item.note || "ಪರಿಶೀಲಿತ ಕಾಗುಣಿತ ತಿದ್ದುಪಡಿ"),
+          contextPhrase: item.contextPhrase ? normalize(item.contextPhrase) : null
         });
       }
 
@@ -95,6 +96,10 @@
         if (this.valid.has(word)) continue;
         const reviewed = this.corrections.get(word);
         if (!reviewed) continue;
+        // Context-scoped entries are usable only when their reviewed surrounding phrase
+        // is present in the current text. This prevents sentence-derived typos becoming
+        // unconditional global replacements.
+        if (reviewed.contextPhrase && !source.normalize("NFC").includes(reviewed.contextPhrase)) continue;
         findings.push({
           type: "spelling",
           kind: "reviewed",
