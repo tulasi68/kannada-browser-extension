@@ -53,3 +53,8 @@ This is a standalone editor milestone, not a full Nudi/Baraha replacement. It pr
 - Candidates are visibly labelled “ಸಂಪಾದಕೀಯ ಕರಡು — ಸಂದರ್ಭ ಪರಿಶೀಲಿಸಿ”. The writer may accept or ignore them; no correction is applied automatically.
 - The first candidate is a proposed editorial rewrite of a user-submitted sentence. It adds the intended phrase “ದೇಶದ ಹಿತಾಸಕ್ತಿ” and therefore remains provisional until the original news context is checked.
 - Newlines inside a sentence are treated as whitespace for matching, while the editor's original text span is preserved for safe replacement.
+
+
+### Quoted questions in grammar review
+
+The exact-sentence matcher treats a quoted question followed by the Kannada quotative marker “ಎಂದು” as part of the containing sentence. This allows a sentence-specific editorial candidate to match the whole reporting sentence without splitting at the question mark inside the quotation. Candidates remain provisional and exact-match only.
