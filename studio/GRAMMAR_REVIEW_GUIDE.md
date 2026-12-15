@@ -69,3 +69,17 @@ Only after the checklist is complete, add an object to `grammar-data.json`:
 ```
 
 The runtime currently matches complete sentences exactly. It does not generalize a correction to other sentences. This limitation is intentional until a morphology-aware, context-sensitive engine has a reliable Kannada test corpus.
+
+
+## Building the grammar test corpus
+
+`grammar-test-corpus.json` is a research and editorial workspace, not a runtime rule file.
+
+- `coveragePlan` identifies constructions that need paired positive and negative Kannada examples before any rule is considered.
+- Every scenario remains `awaiting_editor_examples` until editors supply real sentences and verify their grammaticality in a named register.
+- Research citations identify where to investigate; they do not certify an individual sentence or correction.
+- Do not turn a scenario description, transliteration, or unreviewed example into an automated test assertion.
+- Once examples are reviewed, record their source, register, meaning, reviewer decision and expected result. Preserve valid colloquial, regional, literary and honorific controls.
+- The user's first submitted sentence remains an editorial candidate. Its intended comparison is ambiguous without the source paragraph, so neither its proposed correction nor its annotations are approved.
+
+The automated tests validate corpus structure and confirm that unreviewed material cannot activate the grammar reviewer. They do not claim that pending examples are grammatically correct or incorrect.

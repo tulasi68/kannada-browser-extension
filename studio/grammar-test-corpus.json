@@ -1,7 +1,18 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "title": "Real-world Kannada grammar review test corpus",
-  "policy": "User-submitted examples and editorial candidates for testing only. Nothing in this file is executable. Do not activate a grammar rule until the intended meaning, correction, register, and negative examples have been reviewed by Kannada editors.",
+  "policy": "User-submitted examples and research-led editorial scenarios for testing only. Nothing in this file is executable. Scenario descriptions are coverage requirements, not grammatical verdicts. Do not activate a grammar rule until exact Kannada examples, intended meaning, register, correction, positive controls and negative controls have been reviewed by Kannada editors.",
+  "testProtocol": {
+    "statuses": [
+      "editorial_review_required",
+      "awaiting_editor_examples",
+      "reviewed_valid_control",
+      "reviewed_error_candidate",
+      "approved_for_exact_rule"
+    ],
+    "rule": "Only reviewed_valid_control and reviewed_error_candidate fixtures may be used as verified test assertions. approved_for_exact_rule still requires the separate grammar-data.json approval gate.",
+    "scope": "Preserve literary, colloquial, regional, honorific, headline and discourse variants where accepted in the target publication register."
+  },
   "cases": [
     {
       "id": "user-submission-001",
@@ -71,6 +82,216 @@
         "Add positive and negative fixtures before considering any exact-sentence rule.",
         "Keep this case out of grammar-data.json until all review conditions are met."
       ]
+    }
+  ],
+  "coveragePlan": [
+    {
+      "id": "sentence-order-and-focus",
+      "category": "sentence-structure",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "positiveControlsNeeded": [
+        "Accepted non-canonical word order where focus or discourse licenses it.",
+        "Accepted SOV sentence with the same lexical items."
+      ],
+      "negativeControlsNeeded": [
+        "A genuinely malformed clause boundary or predicate placement, confirmed by editors."
+      ],
+      "guardrail": "Never infer an error from word order alone."
+    },
+    {
+      "id": "omitted-subjects",
+      "category": "sentence-structure",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "positiveControlsNeeded": [
+        "Contextually recoverable omitted subject in conversation or prose.",
+        "Imperative or headline fragment accepted in its register."
+      ],
+      "negativeControlsNeeded": [
+        "A case where omission makes the intended argument genuinely unrecoverable, if editors agree it is an error."
+      ],
+      "guardrail": "Do not require an overt subject in every sentence."
+    },
+    {
+      "id": "nominal-predicates",
+      "category": "sentence-structure",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-syntax"
+      ],
+      "positiveControlsNeeded": [
+        "Equational sentence without an overt copula.",
+        "Heading, label or apposition that resembles a clause."
+      ],
+      "negativeControlsNeeded": [
+        "A contextually complete clause with an actually missing required predicate, confirmed by editors."
+      ],
+      "guardrail": "Do not insert a copula into every noun phrase sequence."
+    },
+    {
+      "id": "dative-subjects-and-experiencers",
+      "category": "case-markers",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "positiveControlsNeeded": [
+        "Dative experiencer or possessor construction.",
+        "Dative-marked argument with an appropriate stative/psychological predicate."
+      ],
+      "negativeControlsNeeded": [
+        "A verified case-selection error involving a predicate whose argument frame is established."
+      ],
+      "guardrail": "Never convert a dative subject to nominative merely because it is sentence-initial."
+    },
+    {
+      "id": "optional-accusative-marking",
+      "category": "case-markers",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-noun",
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "positiveControlsNeeded": [
+        "Accepted unmarked neuter object.",
+        "Accepted marked object where definiteness or particularity is intended."
+      ],
+      "negativeControlsNeeded": [
+        "A verified object-marking error for a noun class and context where marking is obligatory."
+      ],
+      "guardrail": "Do not require accusative marking on every direct object."
+    },
+    {
+      "id": "dative-allomorphy",
+      "category": "case-markers",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-noun",
+        "schiffman1979"
+      ],
+      "positiveControlsNeeded": [
+        "Accepted dative forms across distinct noun classes and stem endings.",
+        "Accepted spoken reductions or regional forms within the chosen register."
+      ],
+      "negativeControlsNeeded": [
+        "A noun-specific incorrect case form confirmed against a declension reference."
+      ],
+      "guardrail": "No universal dative suffix replacement."
+    },
+    {
+      "id": "genitive-and-oblique-stems",
+      "category": "case-markers",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-noun",
+        "schiffman1979"
+      ],
+      "positiveControlsNeeded": [
+        "Possessive genitive and non-possessive oblique use.",
+        "Accepted irregular and plural oblique stems."
+      ],
+      "negativeControlsNeeded": [
+        "A verified noun-specific stem or case-selection error."
+      ],
+      "guardrail": "Do not treat every genitive-looking form as possession."
+    },
+    {
+      "id": "postposition-government",
+      "category": "postpositions",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-noun",
+        "schiffman1979"
+      ],
+      "positiveControlsNeeded": [
+        "Postpositions with distinct case requirements.",
+        "Free, attached, participial and stacked postposition constructions where accepted."
+      ],
+      "negativeControlsNeeded": [
+        "A verified complement/case mismatch for one specifically identified postposition."
+      ],
+      "guardrail": "Validate each postposition and complement pattern separately."
+    },
+    {
+      "id": "agreement-and-honorifics",
+      "category": "verb-agreement",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "positiveControlsNeeded": [
+        "Person/number/gender agreement across relevant paradigms.",
+        "Honorific and polite plural agreement.",
+        "Agreement with omitted subjects."
+      ],
+      "negativeControlsNeeded": [
+        "A verb agreement mismatch with subject, tense, mood and register all established."
+      ],
+      "guardrail": "Never use one agreement suffix table across all forms."
+    },
+    {
+      "id": "verb-tense-and-irregular-stems",
+      "category": "verb-morphology",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "schiffman1979",
+        "kud-linguistics"
+      ],
+      "positiveControlsNeeded": [
+        "Past forms from distinct verb classes.",
+        "Common irregular verbs and accepted regional variants.",
+        "Finite versus non-finite forms."
+      ],
+      "negativeControlsNeeded": [
+        "A verified incorrect inflection of a known verb in a fully specified tense/mood."
+      ],
+      "guardrail": "Do not generate past forms by adding one suffix to every verb."
+    },
+    {
+      "id": "quotative-and-reported-speech",
+      "category": "clause-linking",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "schiffman1979",
+        "penn-syntax"
+      ],
+      "positiveControlsNeeded": [
+        "Direct quotation, indirect report and quotative complement in full context.",
+        "Accepted tense/person choices in reported speech."
+      ],
+      "negativeControlsNeeded": [
+        "A confirmed malformed complement or quotative construction."
+      ],
+      "guardrail": "Do not judge a quotative token without its governing verb and clause."
+    },
+    {
+      "id": "literary-colloquial-and-regional-variation",
+      "category": "register-variation",
+      "status": "awaiting_editor_examples",
+      "sourceIds": [
+        "schiffman1979",
+        "penn-noun",
+        "penn-syntax"
+      ],
+      "positiveControlsNeeded": [
+        "Accepted literary construction.",
+        "Accepted colloquial or regional alternative.",
+        "Accepted institutional/newsroom register variant."
+      ],
+      "negativeControlsNeeded": [
+        "Only forms unanimously judged unacceptable in the declared target register."
+      ],
+      "guardrail": "Register preference is not automatically a grammar error; label scope explicitly."
     }
   ]
 }

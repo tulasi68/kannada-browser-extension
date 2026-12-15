@@ -140,9 +140,36 @@ test("grammar review protocol requires positive and negative examples and editor
   assert.match(guide, /Never flag a sentence only because it does not follow canonical SOV order/u);
 });
 
+
+test("expanded grammar corpus covers high-risk constructions without asserting unreviewed examples", () => {
+  const corpus = JSON.parse(read("studio/grammar-test-corpus.json"));
+  assert.equal(corpus.schemaVersion, 2);
+  assert.match(corpus.policy, /Nothing in this file is executable/u);
+  assert.ok(corpus.coveragePlan.length >= 10);
+  const ids = new Set(corpus.coveragePlan.map(item => item.id));
+  assert.equal(ids.size, corpus.coveragePlan.length);
+  for (const item of corpus.coveragePlan) {
+    assert.equal(item.status, "awaiting_editor_examples", item.id);
+    assert.ok(item.sourceIds.length > 0, item.id);
+    assert.ok(item.positiveControlsNeeded.length > 0, item.id);
+    assert.ok(item.negativeControlsNeeded.length > 0, item.id);
+    assert.ok(item.guardrail, item.id);
+  }
+  const categories = new Set(corpus.coveragePlan.map(item => item.category));
+  for (const category of ["sentence-structure", "case-markers", "postpositions", "verb-agreement", "verb-morphology", "register-variation"]) {
+    assert.ok(categories.has(category), category);
+  }
+  const data = JSON.parse(read("studio/grammar-data.json"));
+  assert.deepEqual(data.rules, []);
+  const sandbox = { module: { exports: {} }, globalThis: {} };
+  vm.runInNewContext(read("studio/grammar-review.js"), sandbox);
+  const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
+  assert.equal(new Reviewer(data).ruleCount, 0);
+});
+
 test("first user-submitted grammar example is preserved as a non-executable editorial candidate", () => {
   const corpus = JSON.parse(read("studio/grammar-test-corpus.json"));
-  assert.equal(corpus.schemaVersion, 1);
+  assert.equal(corpus.schemaVersion, 2);
   assert.match(corpus.policy, /Nothing in this file is executable/u);
   assert.equal(corpus.cases.length, 1);
   const example = corpus.cases[0];
