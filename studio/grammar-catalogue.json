@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "title": "Kannada grammar research catalogue",
+  "policy": "Research notes only. No catalogue entry is executable. Only exact correction pairs explicitly approved in grammar-data.json can be suggested by Studio.",
+  "dialectScope": "The cited descriptive grammar focuses on educated Bangalore/Mysore spoken Kannada and the Penn materials describe a particular modern spoken Kannada variety. These sources are useful foundations, not a complete specification of every regional, literary, historical, or institutional register.",
+  "references": [
+    {
+      "id": "schiffman1979",
+      "title": "A Reference Grammar of Spoken Kannada",
+      "author": "Harold F. Schiffman",
+      "year": 1979,
+      "url": "https://theswissbay.ch/pdf/Books/Linguistics/Mega%20linguistics%20pack/Dravidian/Kannada%2C%20A%20Reference%20Grammar%20of%20Spoken%20%28Schiffman.pdf",
+      "scope": "Educated Bangalore/Mysore spoken Kannada; noun phrase, case, postpositions, verbs and syntax."
+    },
+    {
+      "id": "penn-noun",
+      "title": "Kannada Grammar: The Noun Phrase",
+      "author": "University of Pennsylvania Language and Culture / Kannada grammar materials",
+      "url": "https://ccat.sas.upenn.edu/plc/kannada/grammar/KannadaChap.2.pdf",
+      "scope": "Gender/rationality, number, case system, oblique stems and postpositions."
+    },
+    {
+      "id": "penn-syntax",
+      "title": "Kannada Grammar: Syntax",
+      "author": "University of Pennsylvania Language and Culture / Kannada grammar materials",
+      "url": "https://ccat.sas.upenn.edu/plc/kannada/grammar/KannadaChap.4.pdf",
+      "scope": "Word order, subject, predicate, agreement, object marking and sentence structure."
+    },
+    {
+      "id": "kud-linguistics",
+      "title": "Karnatak University Dharwad MA Linguistics syllabus: Kannada Linguistics",
+      "author": "Karnatak University",
+      "url": "https://www.kud.ac.in/admin_panel/iqac/ssr/1/1-2-2/Sup-Doc/Linguistics%20M.A.%20Syllabus.pdf",
+      "scope": "Academic curriculum covering Kannada phonology, morphology, case markers, tense/person markers, clitics and syntax."
+    }
+  ],
+  "entries": [
+    {
+      "id": "syntax-sov-baseline",
+      "category": "sentence-structure",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Canonical subject–object–verb order",
+      "finding": "Kannada commonly uses subject–object–verb order, with the finite verb often at the end.",
+      "guardrails": [
+        "Do not reorder a sentence automatically.",
+        "Do not flag a non-SOV sequence from word order alone: focus, extraposition, afterthought, coordination, questions and discourse context can change order.",
+        "Do not assume every sentence contains an overt subject or object."
+      ],
+      "evidence": [
+        "penn-syntax §4.0.1, pp.95–96",
+        "schiffman1979 §4 syntax"
+      ],
+      "sourceIds": [
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "implementationGate": "Requires clause parsing and a register-aware syntax model; a positional regex is insufficient."
+    },
+    {
+      "id": "syntax-dative-subjects",
+      "category": "sentence-structure",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Dative-subject constructions",
+      "finding": "Some psychological, stative and possession-like constructions use a dative-marked experiencer or possessor rather than a nominative subject.",
+      "attestedExamples": [
+        "nange tale noovatte",
+        "ninge kannaDa gotta?",
+        "arsarig doD armane ide"
+      ],
+      "guardrails": [
+        "Never infer that a sentence-initial dative form is an incorrect subject.",
+        "Do not enforce nominative case universally.",
+        "The verb and construction class must be identified before assessing agreement."
+      ],
+      "evidence": [
+        "penn-syntax §4.0.1.1, pp.95–96",
+        "schiffman1979 §§2.3.4 and 3.7"
+      ],
+      "sourceIds": [
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "implementationGate": "Requires a validated lexicon of dative-stative predicates and construction-level analysis."
+    },
+    {
+      "id": "agreement-person-number-gender",
+      "category": "verb-agreement",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Finite verb person/number/gender agreement",
+      "finding": "Finite verb forms can encode person, number and gender agreement. The markers depend on tense and paradigm; dative-subject constructions and some non-finite/modal/negative forms do not follow a single simple agreement template.",
+      "attestedExamples": [
+        "naanu pustaka oodtini",
+        "naavu pustaka oodtiivi",
+        "avanu pustaka oodtaane",
+        "avaLu pustaka oodtaaLe",
+        "avaru pustaka oodtaare"
+      ],
+      "guardrails": [
+        "Never compare a verb ending to one universal suffix table.",
+        "Distinguish present, past, contingent, imperative, negative, modal and non-finite forms.",
+        "Account for honorific/polite pronouns, omitted subjects, dialect and irregular verbs such as iru and baa.",
+        "Do not flag agreement in dative-subject constructions using nominative-subject rules."
+      ],
+      "evidence": [
+        "penn-syntax pp.95–96",
+        "schiffman1979 §3.4.1 and tense-specific paradigms"
+      ],
+      "sourceIds": [
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "implementationGate": "Requires tense/mood classification, subject identification, agreement paradigms and dialect-reviewed exception tests."
+    },
+    {
+      "id": "case-accusative-objects",
+      "category": "case-markers",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Accusative marking of direct objects",
+      "finding": "Accusative marking is associated with direct objects. In the cited description, marking is obligatory with rational nouns but may be optional with non-rational/neuter nouns; marking an otherwise optional neuter object can add particularity or definiteness.",
+      "attestedExamples": [
+        "mara nooDDe",
+        "maraan nooDDe",
+        "avn meeSTran nooDa"
+      ],
+      "guardrails": [
+        "Never require an accusative suffix on every object.",
+        "Do not treat unmarked neuter objects as errors.",
+        "Noun rationality, number, oblique stem, phonological reduction and information structure matter.",
+        "Do not apply the cited spoken paradigm blindly to every written register."
+      ],
+      "evidence": [
+        "penn-noun §2.3.3, pp.27–28",
+        "penn-syntax §4.0.2–4.0.3, pp.98–99",
+        "schiffman1979 §§2.3.3 and 2.3.9"
+      ],
+      "sourceIds": [
+        "penn-noun",
+        "penn-syntax",
+        "schiffman1979"
+      ],
+      "implementationGate": "Requires noun-class and verb-argument information plus attested register-specific variants."
+    },
+    {
+      "id": "case-dative-forms",
+      "category": "case-markers",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Dative case selection and allomorphy",
+      "finding": "Dative forms vary with noun class, final vowel/consonant, rationality and oblique-stem formation. The cited description distinguishes -kke and -ige patterns and notes surface reductions.",
+      "attestedExamples": [
+        "marakke",
+        "kelsakke",
+        "id(a)kke",
+        "maneeg(e)",
+        "aNNan(i)g(e)"
+      ],
+      "guardrails": [
+        "Do not attach one dative suffix to every noun.",
+        "Do not judge surface forms without identifying the noun stem and its class.",
+        "Allow documented vowel/glide reduction and plural forms.",
+        "Do not assume dative always marks only a recipient; it also occurs with motion goals and stative predicates."
+      ],
+      "evidence": [
+        "penn-noun §2.3.4, pp.28–29",
+        "schiffman1979 §§2.3.4 and 2.3.9"
+      ],
+      "sourceIds": [
+        "penn-noun",
+        "schiffman1979"
+      ],
+      "implementationGate": "Requires a validated inflectional lexicon and morphophonemic transducer."
+    },
+    {
+      "id": "case-genitive-oblique",
+      "category": "case-markers",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Genitive and oblique stems",
+      "finding": "Genitive and oblique forms vary by noun class and ending. The oblique stem is used before some case markers and is not always semantically possessive.",
+      "guardrails": [
+        "Do not equate every genitive-looking form with possession.",
+        "Do not build a universal suffix replacement rule from a noun's final character alone.",
+        "Handle irregular and reduced forms as well as plural stems."
+      ],
+      "evidence": [
+        "penn-noun §§2.3.2–2.3.2.2, pp.25–27",
+        "schiffman1979 §§2.3.2 and 2.3.8"
+      ],
+      "sourceIds": [
+        "penn-noun",
+        "schiffman1979"
+      ],
+      "implementationGate": "Requires noun declension classes, oblique-stem data and contextual role identification."
+    },
+    {
+      "id": "postpositions-government",
+      "category": "postpositions",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Postposition case government",
+      "finding": "Postpositions follow noun phrases and may follow genitive, dative, accusative or nominative forms depending on the postposition. Some postpositions also occur with participles or independently.",
+      "attestedExamples": [
+        "naale tanaka",
+        "mane munde",
+        "nimgaagi",
+        "adakk inta oLLeedu",
+        "avrn nooDi hoode"
+      ],
+      "guardrails": [
+        "Never assume all postpositions require genitive case.",
+        "Validate each postposition and its construction separately.",
+        "Account for free forms, participial complements, stacked postpositions and regional variation.",
+        "Do not infer spacing or attachment errors from a simple token boundary."
+      ],
+      "evidence": [
+        "penn-noun §2.4, pp.31–34",
+        "schiffman1979 §2.4"
+      ],
+      "sourceIds": [
+        "penn-noun",
+        "schiffman1979"
+      ],
+      "implementationGate": "Requires a postposition lexicon with case government, complement type, variants and exception fixtures."
+    },
+    {
+      "id": "syntax-subject-ellipsis",
+      "category": "sentence-structure",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Contextually omitted subject",
+      "finding": "Kannada can omit an overt subject where verbal agreement or discourse context identifies it.",
+      "guardrails": [
+        "Never report a missing subject solely because a sentence begins with a verb or object.",
+        "Agreement and discourse context may license zero anaphora.",
+        "Short headlines, instructions and conversational fragments need separate treatment."
+      ],
+      "evidence": [
+        "schiffman1979 §4 syntax; see also verb agreement paradigms",
+        "penn-syntax §4.0.1"
+      ],
+      "sourceIds": [
+        "schiffman1979",
+        "penn-syntax"
+      ],
+      "implementationGate": "Requires discourse-aware analysis; sentence-local rules must not enforce an overt subject."
+    },
+    {
+      "id": "syntax-equational-predicates",
+      "category": "sentence-structure",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Nominal predicates without an overt copula",
+      "finding": "Some equational sentences consist of two noun phrases without an overt verb on the surface.",
+      "attestedExamples": [
+        "aor meeStru",
+        "naan huDga"
+      ],
+      "guardrails": [
+        "Do not insert a copula into every noun–noun sequence.",
+        "Distinguish equational clauses from fragments, headings, labels and appositions."
+      ],
+      "evidence": [
+        "penn-syntax §4.0.2, p.97"
+      ],
+      "sourceIds": [
+        "penn-syntax"
+      ],
+      "implementationGate": "Requires clause-type recognition and contextual classification."
+    },
+    {
+      "id": "verb-tense-stem-irregularity",
+      "category": "verb-morphology",
+      "status": "research_only",
+      "enabled": false,
+      "title": "Tense and verb-stem morphology",
+      "finding": "Finite verb forms combine a verb stem, tense marker and agreement marker, but past-tense stem formation differs by verb class and some frequent verbs are irregular.",
+      "guardrails": [
+        "Do not derive all past forms by adding one suffix.",
+        "Maintain irregular verb paradigms and dialect/register variants.",
+        "Separate finite, non-finite, imperative, modal and negative constructions."
+      ],
+      "evidence": [
+        "schiffman1979 §§3.1–3.4",
+        "Karnatak University MA Linguistics Kannada Linguistics syllabus, morphology unit"
+      ],
+      "sourceIds": [
+        "schiffman1979",
+        "kud-linguistics"
+      ],
+      "implementationGate": "Requires a curated verb lexicon, paradigms and tests for each tense/mood."
+    }
+  ]
+}
