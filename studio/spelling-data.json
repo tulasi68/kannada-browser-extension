@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "policy": "Only exact, editorially reviewed typo-to-correction pairs may produce spelling suggestions. Similarity to Accha Kannada vocabulary is not evidence of a spelling error.",
+  "policy": "Only exact, editorially reviewed typo-to-correction pairs may produce spelling suggestions. Context-dependent entries must also match their reviewed contextPhrase. Similarity to Accha Kannada vocabulary is never evidence of a spelling error.",
   "knownWords": [
     "ಮೋದಿ",
     "ಎಂದು",
@@ -20,27 +20,32 @@
     {
       "wrong": "ದಕ್ಷಣದ",
       "correct": "ದಕ್ಷಿಣದ",
-      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಕಾಗುಣಿತ ಸೂಚನೆ."
+      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಕಾಗುಣಿತ ಸೂಚನೆ.",
+      "contextPhrase": "ನಾನು ದಕ್ಷಣದ ಕಡೆ"
     },
     {
       "wrong": "ಹಳಿದ್ದೆನಲ್ಲ",
       "correct": "ಹೇಳಿದ್ದೆನಲ್ಲ",
-      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಕಾಗುಣಿತ ಸೂಚನೆ."
+      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಕಾಗುಣಿತ ಸೂಚನೆ.",
+      "contextPhrase": "ಎಂದ ಹಳಿದ್ದೆನಲ್ಲ, ಗತ್ತಾ?"
     },
     {
       "wrong": "ಗತ್ತಾ",
       "correct": "ಗೊತ್ತಾ",
-      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಕಾಗುಣಿತ ಸೂಚನೆ."
+      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಕಾಗುಣಿತ ಸೂಚನೆ.",
+      "contextPhrase": "ಹಳಿದ್ದೆನಲ್ಲ, ಗತ್ತಾ?"
     },
     {
       "wrong": "ಯಕೆ",
       "correct": "ಯಾಕೆ",
-      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಕಾಗುಣಿತ ಸೂಚನೆ."
+      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಕಾಗುಣಿತ ಸೂಚನೆ.",
+      "contextPhrase": "ಗತ್ತಾ? ಯಕೆ"
     },
     {
       "wrong": "ಹಗಬೇಕ",
       "correct": "ಹೋಗಬೇಕು",
-      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಪದರೂಪದ ಸೂಚನೆ."
+      "note": "ಈ ವಾಕ್ಯದಲ್ಲಿ ಬಳಕೆದಾರರು ಉದ್ದೇಶಿಸಿದ ರೂಪದ ಆಧಾರದ ಮೇಲಿನ ಪದರೂಪದ ಸೂಚನೆ.",
+      "contextPhrase": "ಹಿಂದಕ್ಕೆ ಹಗಬೇಕ?"
     }
   ]
 }
