@@ -104,7 +104,7 @@ test("manifest loads the local vocabulary and inline editor assistant", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.version, "7.3.0");
   assert.match(manifest.name, /KannadaWords/u);
-  assert.deepEqual(manifest.content_scripts[0].js, ["trie_converter.js", "content.js"]);
+  assert.deepEqual(manifest.content_scripts[0].js, ["trie_converter.js", "morphology-engine.js", "proofreader.js", "content.js"]);
   assert.ok(manifest.web_accessible_resources[0].resources.includes("vocabulary.json"));
 });
 
