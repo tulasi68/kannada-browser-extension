@@ -287,7 +287,7 @@
         ? "ರೂಪವಿಜ್ಞಾನ (ಪರಿಶೀಲನೆ)"
         : currentFinding.kind === "grammar"
           ? "ವ್ಯಾಕರಣ ಸೂಚನೆ"
-          : (currentFinding.ambiguous ? "ಪರಿಶೀಲಿಸಬೇಕಾದ ಪರ್ಯಾಯಗಳು" : "ನಿಘಂಟಿನಲ್ಲಿರುವ ಪರ್ಯಾಯಗಳು");
+          : (currentFinding.ambiguous ? "ಸಂದರ್ಭಕ್ಕೆ ತಕ್ಕ ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು" : "ನಿಘಂಟಿನಲ್ಲಿರುವ ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು");
     heading.textContent = kindLabel;
 
     const original = document.createElement("p");
@@ -316,10 +316,13 @@
     }
 
     panel.append(close, heading, original, options);
-    if (currentFinding.notes && currentFinding.notes.length) {
+    if (currentFinding.kind === "native" || (currentFinding.notes && currentFinding.notes.length)) {
       const note = document.createElement("p");
       note.className = "kw-note";
-      note.textContent = currentFinding.notes.join(" · ");
+      const optionalText = currentFinding.kind === "native"
+        ? "ಈ ಪದವನ್ನು ಕಾಗುಣಿತದ ತಪ್ಪೆಂದು ಗುರುತಿಸಿಲ್ಲ. ಪರ್ಯಾಯ ಬೇಕಿದ್ದರೆ ಮಾತ್ರ ಸಂದರ್ಭಕ್ಕೆ ತಕ್ಕುದನ್ನು ಆರಿಸಿ."
+        : "";
+      note.textContent = [optionalText, ...(currentFinding.notes || [])].filter(Boolean).join(" · ");
       panel.appendChild(note);
     }
     positionPanel(rect);
