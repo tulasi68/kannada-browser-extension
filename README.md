@@ -56,10 +56,11 @@ There is no need to select the word first or use a separate toolbar button. Noth
 
 Unknown words and forms that are not exact vocabulary entries are left alone. The extension does not strip suffixes or manufacture inflected alternatives. When a vocabulary entry is marked ambiguous, its recorded choices are presented as choices; the extension does not decide which one is correct.
 
-## Current implementation (7.4.0)
+## Current implementation (7.5.0)
 
-- Chrome Manifest V3.
-- Local loading of the bundled KannadaWords vocabulary and shards.
+- Chrome Manifest V3 with optional per-site host permissions; Tirulu is not injected on every website.
+- Explicit site activation from the extension popup; only the active website origin is granted access.
+- Vocabulary is loaded by the extension service worker from packaged files and is not exposed as web-accessible resources.
 - Separate spelling review driven only by exact, editorially reviewed correction pairs; spelling findings use a red wavy underline, while optional vocabulary alternatives use a blue dotted underline. Vocabulary similarity alone never marks a word as misspelled.
 - Exact-form lookup only; no suffix heuristics.
 - Automatic underlining in supported text inputs, textareas and contenteditable editors.
@@ -67,7 +68,8 @@ Unknown words and forms that are not exact vocabulary entries are left alone. Th
 - Explicit replacement only after the writer chooses an alternative.
 - Ambiguity flags and usage notes are preserved.
 - Matching is local in the browser; editor text is not sent to a server.
-- Extension enable/disable control.
+- Per-site enable/disable control.
+- Sensitive password, payment-card, one-time-code and explicitly marked private fields are excluded from scanning.
 
 The automatic underline experience is an initial editor pilot. Editor frameworks differ, and some may require dedicated adapters. Complex editors such as Google Docs, canvas-based editors, embedded frames and custom newsroom CMS interfaces are not assumed to work until individually tested. Text-control overlays depend on matching the editor's typography and layout; test them in the actual target editor before wider rollout.
 
@@ -108,7 +110,11 @@ The extension does not contact the Kannadawords website at runtime for ordinary 
 3. Turn on **Developer mode**.
 4. Choose **Load unpacked** (Chrome/Edge) and select the extracted repository's top-level folder — the folder containing `manifest.json`.
 5. Pin **Tirulu** from the browser's Extensions menu.
-6. Open `test-editor.html` from the extracted folder, then test a normal website with a text box or textarea. No Python server or Studio tab is required for the browser extension.
+6. In the extracted repository folder, start a local test server with `python -m http.server 8000`.
+7. Open `http://localhost:8000/test-editor.html`.
+8. Click the Tirulu extension icon and choose **Enable on this site**. Approve the browser's site-access prompt. Tirulu will also work on future pages on that permitted site. To stop it, choose **Disable on this site**.
+
+Tirulu supports `http://` and `https://` sites only; opening the fixture directly as a `file://` page will not work. The permission is scoped to the hostname (browser host-permission patterns do not distinguish ports).
 
 The test page contains a text input, textarea, contenteditable field and ordinary webpage paragraph. The word **ಕ್ಷೀರ** should be underlined in the editable fields and offer **ಹಾಲು** when clicked. The ordinary paragraph must remain unchanged and must not be underlined. This fixture checks basic browser behaviour; it is not a substitute for testing real target editors.
 
@@ -130,9 +136,12 @@ The test page contains a text input, textarea, contenteditable field and ordinar
 - .github/workflows/sync-vocabulary.yml — daily and manually triggered vocabulary sync.
 - build-vocabulary.mjs — reproducible vocabulary build from KannadaWords.
 - tests/extension.test.cjs — vocabulary and integration regression tests.
-- popup.html / popup.js — extension enable/disable control.
+- popup.html / popup.js — explicit per-site permission and enable/disable controls.
+- background.js — reads packaged vocabulary files and supplies them to the content script without exposing them to websites.
 - morphology-rules.json — currently empty approval gate for any future reviewed morphology.
 
 ## Compatibility and privacy
 
-This is an editor pilot, not a universal plugin for every writing application. The extension does not upload page contents or call an AI rewriting service. It uses the locally bundled vocabulary and only replaces a word after the writer explicitly chooses an alternative.
+This is an editor pilot, not a universal plugin for every writing application. Tirulu requests access only to the current website after the writer chooses **Enable on this site**. It uses optional `http://*/*` and `https://*/*` host patterns; it does not request access to browser-internal pages, local files or every website by default. It runs in the top frame only. Disabling a site removes that site's host permission; reload the page to fully unload the injected code.
+
+Page text is processed locally and is not sent to a server. The extension service worker reads only the packaged vocabulary and morphology files and returns them to the extension content script; page text is never sent to the service worker. Vocabulary files are not declared as web-accessible resources. Password, payment-card, one-time-code and fields marked `data-private` or `data-sensitive` are excluded. The extension only replaces a word after the writer explicitly chooses an alternative.

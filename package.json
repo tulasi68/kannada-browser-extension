@@ -1,8 +1,8 @@
 {
   "name": "kannada-browser-extension",
   "private": true,
-  "version": "7.4.0",
-  "description": "Chrome writing assistant with inline alternatives from the curated KannadaWords vocabulary",
+  "version": "7.5.0",
+  "description": "Site-opt-in Kannada writing assistant with local vocabulary alternatives",
   "scripts": {
     "build:vocabulary": "node build-vocabulary.mjs",
     "test": "node --check content.js && node --check morphology-engine.js && node --check studio/proofreader.js && node --test"

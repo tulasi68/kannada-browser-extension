@@ -96,8 +96,19 @@
     currentFinding = null;
   }
 
+  function isSensitiveField(element) {
+    if (!(element instanceof HTMLElement)) return true;
+    const autocomplete = (element.getAttribute("autocomplete") || "").trim();
+    if (/^(?:current-password|new-password|one-time-code|cc-|transaction-)/iu.test(autocomplete)) return true;
+    const identity = [element.getAttribute("name"), element.id, element.getAttribute("aria-label"), element.getAttribute("placeholder")].filter(Boolean).join(" ");
+    if (/(?:password|passwd|passcode|otp|one.?time|verification.?code|security.?code|cvv|cvc|card.?number|cc.?number|credit.?card|debit.?card|account.?number|bank.?account|aadhaar|aadhar|pan.?number|social.?security|ssn)/iu.test(identity)) return true;
+    if (element.hasAttribute("data-private") || element.hasAttribute("data-sensitive")) return true;
+    if (element.closest("[data-private], [data-sensitive], [autocomplete^='cc-'], [autocomplete='one-time-code']")) return true;
+    return false;
+  }
+
   function isTextControl(element) {
-    if (!(element instanceof HTMLElement) || element.isContentEditable) return false;
+    if (!(element instanceof HTMLElement) || element.isContentEditable || isSensitiveField(element)) return false;
     if (element instanceof HTMLTextAreaElement) return !element.disabled && !element.readOnly;
     if (element instanceof HTMLInputElement) {
       return ["text", "search", "email", "url"].includes((element.type || "text").toLowerCase())
@@ -109,6 +120,7 @@
   function isEditable(element) {
     return Boolean(element && element instanceof HTMLElement
       && !element.closest("#kannada-words-assistant-host")
+      && !isSensitiveField(element)
       && (isTextControl(element) || element.isContentEditable));
   }
 
@@ -507,46 +519,18 @@
   let vocabularyPromise = null;
   function ensureVocabularyLoaded() {
     if (!enabled || ready || vocabularyPromise) return;
-    vocabularyPromise = Promise.all([
-      fetch(chrome.runtime.getURL("vocabulary.json")).then(response => {
-        if (!response.ok) throw new Error("Vocabulary index could not be loaded");
-        return response.json();
-      }).then(index => Promise.all((index.shards || []).map(file =>
-        fetch(chrome.runtime.getURL(file)).then(response => {
-          if (!response.ok) throw new Error("Vocabulary shard could not be loaded: " + file);
-          return response.json();
-        })
-      ))).then(shards => shards.flat()),
-      fetch(chrome.runtime.getURL("morphology-rules.json"))
-        .then(response => response.ok ? response.json() : null)
-        .catch(() => null)
-    ]).then(([entries, rules]) => {
+    vocabularyPromise = chrome.runtime.sendMessage({ type: "TIRULU_LOAD_LOCAL_DICTIONARY" }).then(result => {
+      if (!result || !result.ok) throw new Error(result && result.error || "Local vocabulary could not be loaded");
+      const entries = result.entries || [];
       trie.loadDictionary({ entries });
-      if (typeof KannadaProofreader === "function") {
-        proofreader = new KannadaProofreader(entries, null, rules || {});
-      }
+      if (typeof KannadaProofreader === "function") proofreader = new KannadaProofreader(entries, null, result.rules || {});
       ready = true;
       scheduleScan(null, true);
-    }).catch(error => {
-      vocabularyPromise = null;
-      console.error("[Tirulu] Vocabulary load failed:", error);
-    });
+    }).catch(error => { vocabularyPromise = null; console.error("[Tirulu] Vocabulary load failed:", error); });
   }
 
-  // Read the small preference immediately; download and build the large
-  // vocabulary only after the user focuses an editable field.
-  chrome.storage.local.get({ isEnabled: true }, settings => {
-    enabled = settings.isEnabled !== false;
-  });
-
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local" || !changes.isEnabled) return;
-    enabled = changes.isEnabled.newValue !== false;
-    if (!enabled) {
-      clearMarks();
-      hidePanel();
-    } else {
-      scheduleScan(null, true);
-    }
+  // Vocabulary is loaded only after the writer focuses an editable field.
+  chrome.runtime.onMessage.addListener(message => {
+    if (message && message.type === "TIRULU_DISABLE") { enabled = false; clearMarks(); hidePanel(); }
   });
 })();
