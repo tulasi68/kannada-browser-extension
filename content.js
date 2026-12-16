@@ -11,6 +11,7 @@
   let activeTarget = null;
   let currentFinding = null;
   let scanTimer = null;
+  let repositionFrame = 0;
   let fullScanPending = false;
   const pendingEditors = new Set();
   const editorGroups = new Map();
@@ -59,14 +60,34 @@
     fullScanPending = false;
   }
 
-  function createEditorGroup(element) {
+  function createEditorGroup(element, rect) {
     const previous = editorGroups.get(element);
     if (previous) previous.remove();
     const group = document.createElement("div");
     group.dataset.editorOverlay = "true";
+    group.dataset.originLeft = String(rect.left);
+    group.dataset.originTop = String(rect.top);
     editorGroups.set(element, group);
     layer.appendChild(group);
     return group;
+  }
+
+  function repositionGroups() {
+    for (const [element, group] of editorGroups) {
+      if (!element.isConnected) continue;
+      const rect = element.getBoundingClientRect();
+      const dx = rect.left - Number(group.dataset.originLeft || 0);
+      const dy = rect.top - Number(group.dataset.originTop || 0);
+      group.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+  }
+
+  function scheduleReposition() {
+    if (repositionFrame) return;
+    repositionFrame = requestAnimationFrame(() => {
+      repositionFrame = 0;
+      repositionGroups();
+    });
   }
 
   function hidePanel() {
@@ -270,7 +291,7 @@
       editorGroups.delete(element);
       return;
     }
-    const group = createEditorGroup(element);
+    const group = createEditorGroup(element, rect);
     if (isTextControl(element)) addControlMarkers(element, group);
     else if (element.isContentEditable) addContentEditableMarkers(element, group);
   }
@@ -431,7 +452,10 @@
     ensureVocabularyLoaded();
     scheduleScan(event.target);
   }, true);
-  document.addEventListener("scroll", () => scheduleScan(null, true), true);
+  document.addEventListener("scroll", event => {
+    if (isEditable(event.target)) scheduleScan(event.target);
+    else scheduleReposition();
+  }, true);
   window.addEventListener("resize", () => scheduleScan(null, true), true);
   document.addEventListener("pointerdown", event => {
     if (event.target !== host && !panel.hidden) {
