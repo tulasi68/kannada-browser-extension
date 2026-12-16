@@ -151,7 +151,7 @@
     list.innerHTML = issues.map((issue, index) =>
       '<div class="issue-row"><div><button class="issue-word" type="button" data-issue="' + index + '">' +
       escapeHtml(issue.surface) + '</button><span class="issue-meta">' +
-      (issue.ambiguous ? "ಹಲವು ದಾಖಲಾದ ಆಯ್ಕೆಗಳು · ಪರಿಶೀಲಿಸಿ" : "ಪದಕೋಶದ ದಾಖಲೆ") +
+      (issue.ambiguous ? "ಪದದ ಪರ್ಯಾಯಗಳು · ಸಂದರ್ಭಕ್ಕೆ ತಕ್ಕಂತೆ ಆರಿಸಿ" : "ಪದದ ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು") +
       '</span></div><button class="issue-action" type="button" data-choose="' + index + '">ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ</button></div>'
     ).join("");
   }
@@ -245,8 +245,8 @@
   function openChoices(issue) {
     if (!issue) return;
     choiceWord.textContent = issue.surface;
-    choiceNote.textContent = (issue.ambiguous ? "ಈ ದಾಖಲೆಗೆ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಆಯ್ಕೆಗಳಿವೆ. ಸಂದರ್ಭಕ್ಕೆ ತಕ್ಕುದನ್ನು ಪರಿಶೀಲಿಸಿ. " : "") +
-      (issue.notes || []).join(" · ");
+    choiceNote.textContent = "ಈ ಗುರುತು ಕಾಗುಣಿತದ ತಪ್ಪೆಂದು ಸೂಚಿಸುವುದಿಲ್ಲ. ಈ ಪದವೂ ಬಳಕೆಯಲ್ಲಿರಬಹುದು; ಪರ್ಯಾಯ ಬೇಕಿದ್ದರೆ ಮಾತ್ರ ಸಂದರ್ಭಕ್ಕೆ ತಕ್ಕುದನ್ನು ಆರಿಸಿ." +
+      ((issue.notes || []).length ? " " + issue.notes.join(" · ") : "");
     choiceOptions.innerHTML = "";
     for (const option of issue.options) {
       const button = document.createElement("button");
