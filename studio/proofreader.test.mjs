@@ -55,7 +55,11 @@ test("conflicting reviewed corrections are rejected rather than guessed", () => 
       { wrong: "ಮನಿ", correct: "ಮರ" }
     ]
   });
-  assert.deepEqual(checker.check("ಮನಿ"), []);
+  const conflict = checker.check("ಮನಿ");
+  assert.equal(conflict.length, 1);
+  assert.equal(conflict[0].kind, "conflict");
+  assert.equal(conflict[0].suggestion, null);
+  assert.deepEqual(conflict[0].suggestions, ["ಮನೆ", "ಮರ"]);
 });
 
 test("NFC normalization is applied to dictionary and reviewed corrections", () => {
@@ -103,7 +107,7 @@ test("sentence-derived typo entries are offered only in their reviewed context",
   assert.equal(repeated[0].surface, "ದಕ್ಷಣದ");
   assert.equal(repeated[0].start, "ನಾನು ".length);
   assert.equal(
-    checker.check("ನಾನು ದಕ್ಷಣದ ಕಡೆ ಹೋಗತ್ತಿದ್ದೆ. ನಂತರ ದಕ್ಷಣದ ಕಡೆ ತಿರುಗಿದೆ.")
+    checker.check("ನಾನು ದಕ್ಷಣದ ಕಡೆ ಹೋಗತ್ತಿದ್ದೆ. ನಾನು ದಕ್ಷಣದ ಕಡೆ ತಿರುಗಿದೆ.")
       .filter(item => item.type === "spelling").length,
     2
   );
