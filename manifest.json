@@ -4,7 +4,6 @@
   "version": "7.5.0",
   "description": "Tirulu: optional native-Kannada vocabulary alternatives and reviewed writing checks in supported browser editors.",
   "permissions": [
-    "storage",
     "scripting",
     "activeTab"
   ],
