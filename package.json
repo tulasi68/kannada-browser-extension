@@ -1,11 +1,13 @@
 {
   "name": "kannada-browser-extension",
   "private": true,
-  "version": "7.5.0",
+  "version": "7.5.1",
   "description": "Site-opt-in Kannada writing assistant with local vocabulary alternatives",
   "scripts": {
     "build:vocabulary": "node build-vocabulary.mjs",
-    "test": "node --check content.js && node --check morphology-engine.js && node --check studio/proofreader.js && node --test"
+    "test": "node --check content.js && node --check morphology-engine.js && node --check studio/proofreader.js && node --test",
+    "package": "node scripts/package-extension.mjs",
+    "generate:icons": "python3 scripts/generate-icons.py"
   },
   "engines": {
     "node": ">=20"

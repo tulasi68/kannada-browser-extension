@@ -1,8 +1,24 @@
 {
   "manifest_version": 3,
   "name": "Tirulu (ತಿರುಳು) – Kannada Writing Assistant",
-  "version": "7.5.0",
-  "description": "Tirulu: optional native-Kannada vocabulary alternatives and reviewed writing checks in supported browser editors.",
+  "version": "7.5.1",
+  "description": "Tirulu: optional native-Kannada vocabulary alternatives and reviewed writing checks in supported browser editors. Local matching; per-site opt-in.",
+  "homepage_url": "https://github.com/tulasi68/kannada-browser-extension",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Tirulu Kannada Writing Assistant",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
   "permissions": [
     "scripting",
     "activeTab"
@@ -13,9 +29,5 @@
   ],
   "background": {
     "service_worker": "background.js"
-  },
-  "action": {
-    "default_popup": "popup.html",
-    "default_title": "Tirulu Kannada Writing Assistant"
   }
 }
