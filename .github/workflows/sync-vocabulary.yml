@@ -29,6 +29,8 @@ jobs:
         with:
           node-version: "20"
       - name: Rebuild vocabulary from canonical KannadaWords sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run build:vocabulary
       - name: Run regression tests
         run: npm test
