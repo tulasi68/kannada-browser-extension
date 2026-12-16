@@ -5,7 +5,7 @@
   "description": "Chrome writing assistant with inline alternatives from the curated KannadaWords vocabulary",
   "scripts": {
     "build:vocabulary": "node build-vocabulary.mjs",
-    "test": "node --test"
+    "test": "node --check content.js && node --check morphology-engine.js && node --check studio/proofreader.js && node --test"
   },
   "engines": {
     "node": ">=20"
