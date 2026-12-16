@@ -58,8 +58,8 @@ test("vocabulary alternatives are labelled optional and not as spelling errors",
   const styles = read("studio/styles.css");
   assert.match(app, /ಪದದ ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು/u);
   assert.match(app, /ಕಾಗುಣಿತದ ತಪ್ಪೆಂದು ಸೂಚಿಸುವುದಿಲ್ಲ/u);
-  assert.match(styles, /mark\\.vocabulary-mark/u);
-  assert.match(styles, /mark\\.spelling-mark.*wavy/u);
+  assert.ok(styles.includes(".highlight-layer mark.vocabulary-mark"));
+  assert.ok(styles.includes(".highlight-layer mark.spelling-mark") && styles.includes("wavy"));
 });
 
 test("studio does not auto-apply vocabulary suggestions", () => {
