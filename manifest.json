@@ -1,17 +1,26 @@
 {
   "manifest_version": 3,
-  "name": "KannadaWords – Native Kannada Writing Assistant",
-  "version": "7.3.0",
-  "description": "Automatically underline exact Kannada vocabulary forms, reviewed spelling fixes, and deterministic morphology/grammar checks in supported editors.",
-  "permissions": ["storage"],
+  "name": "Tirulu (ತಿರುಳು) – Kannada Writing Assistant",
+  "version": "7.4.0",
+  "description": "Tirulu: optional native-Kannada vocabulary alternatives and reviewed writing checks in supported browser editors.",
+  "permissions": [
+    "storage"
+  ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "KannadaWords Writing Assistant"
+    "default_title": "Tirulu Kannada Writing Assistant"
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["trie_converter.js", "morphology-engine.js", "proofreader.js", "content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "trie_converter.js",
+        "morphology-engine.js",
+        "studio/proofreader.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
@@ -23,7 +32,9 @@
         "root-candidates.json",
         "morphology-rules.json"
       ],
-      "matches": ["<all_urls>"]
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ]
 }
