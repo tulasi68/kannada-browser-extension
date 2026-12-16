@@ -18,7 +18,7 @@
       this.sandhiChecks = Array.isArray(config.sandhiChecks) ? config.sandhiChecks : [];
       this.agreementRules = Array.isArray(config.agreementRules) ? config.agreementRules : [];
       this.knownRoots = new Set(
-        (options.knownRoots || []).map(normalizeKn).filter(word => KANNADA_PURE_RE.test(word))
+        Array.from(options.knownRoots || []).map(normalizeKn).filter(word => KANNADA_PURE_RE.test(word))
       );
       this.enableMorphology = options.enableMorphology !== false;
       this.enableAgreement = options.enableAgreement !== false;
