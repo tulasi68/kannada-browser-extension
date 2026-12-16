@@ -11,6 +11,9 @@
   let activeTarget = null;
   let currentFinding = null;
   let scanTimer = null;
+  let fullScanPending = false;
+  const pendingEditors = new Set();
+  const editorGroups = new Map();
 
   const host = document.createElement("div");
   host.id = "kannada-words-assistant-host";
@@ -51,6 +54,19 @@
 
   function clearMarks() {
     layer.replaceChildren();
+    editorGroups.clear();
+    pendingEditors.clear();
+    fullScanPending = false;
+  }
+
+  function createEditorGroup(element) {
+    const previous = editorGroups.get(element);
+    if (previous) previous.remove();
+    const group = document.createElement("div");
+    group.dataset.editorOverlay = "true";
+    editorGroups.set(element, group);
+    layer.appendChild(group);
+    return group;
   }
 
   function hidePanel() {
@@ -125,7 +141,7 @@
     return found;
   }
 
-  function addMarker(rect, target, finding) {
+  function addMarker(rect, target, finding, container = layer) {
     if (!rect || rect.width <= 0 || rect.height <= 0) return;
     const marker = document.createElement("button");
     marker.type = "button";
@@ -145,10 +161,10 @@
       currentFinding = finding;
       openPanel(rect, finding.word);
     });
-    layer.appendChild(marker);
+    container.appendChild(marker);
   }
 
-  function addControlMarkers(element) {
+  function addControlMarkers(element, group) {
     const value = element.value || "";
     if (!value || hasLegacyByteRange(value)) return;
     const rect = element.getBoundingClientRect();
@@ -193,7 +209,7 @@
     }
     if (cursor < value.length) mirror.appendChild(document.createTextNode(value.slice(cursor)));
 
-    layer.appendChild(mirror);
+    group.appendChild(mirror);
     mirror.scrollTop = element.scrollTop;
     mirror.scrollLeft = element.scrollLeft;
 
@@ -203,12 +219,12 @@
       for (const lineRect of range.getClientRects()) {
         addMarker(lineRect, {
           kind: "control", element, start: item.start, end: item.end, text: item.word
-        }, item);
+        }, item, group);
       }
     }
   }
 
-  function addContentEditableMarkers(element) {
+  function addContentEditableMarkers(element, group) {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
@@ -232,32 +248,73 @@
           kind: "range", element, range: range.cloneRange(), text: item.word
         };
         for (const rect of range.getClientRects()) {
-          addMarker(rect, target, item);
+          addMarker(rect, target, item, group);
         }
       }
     }
   }
 
+  function scanEditor(element) {
+    if (!isEditable(element)) {
+      const old = editorGroups.get(element);
+      if (old) old.remove();
+      editorGroups.delete(element);
+      return;
+    }
+    const rect = element.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0 || getComputedStyle(element).visibility === "hidden") {
+      const old = editorGroups.get(element);
+      if (old) old.remove();
+      editorGroups.delete(element);
+      return;
+    }
+    const group = createEditorGroup(element);
+    if (isTextControl(element)) addControlMarkers(element, group);
+    else if (element.isContentEditable) addContentEditableMarkers(element, group);
+  }
+
   function scanAll() {
     if (!enabled || !ready || !document.documentElement || !panel.hidden) return;
     mount();
-    clearMarks();
     const editors = document.querySelectorAll(
       "textarea,input[type='text'],input[type='search'],input[type='email'],input[type='url'],[contenteditable='true'],[contenteditable=''],[role='textbox']"
     );
+    const live = new Set();
     for (const element of editors) {
       if (!isEditable(element)) continue;
-      const rect = element.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0 || getComputedStyle(element).visibility === "hidden") continue;
-      if (isTextControl(element)) addControlMarkers(element);
-      else if (element.isContentEditable) addContentEditableMarkers(element);
+      live.add(element);
+      scanEditor(element);
+    }
+    for (const [element, group] of editorGroups) {
+      if (!element.isConnected || !live.has(element)) {
+        group.remove();
+        editorGroups.delete(element);
+      }
     }
   }
 
-  function scheduleScan() {
+  function scheduleScan(target, full = false) {
     if (!enabled || !ready || !panel.hidden) return;
+    if (target instanceof Element) {
+      const editor = target.closest("textarea,input[type='text'],input[type='search'],input[type='email'],input[type='url'],[contenteditable='true'],[contenteditable=''],[role='textbox']");
+      if (editor && isEditable(editor)) pendingEditors.add(editor);
+      else if (full) fullScanPending = true;
+    } else if (full || !target) {
+      fullScanPending = true;
+    }
     window.clearTimeout(scanTimer);
-    scanTimer = window.setTimeout(scanAll, 120);
+    scanTimer = window.setTimeout(() => {
+      if (!enabled || !ready || !panel.hidden) return;
+      if (fullScanPending) {
+        fullScanPending = false;
+        pendingEditors.clear();
+        scanAll();
+      } else {
+        const changed = Array.from(pendingEditors);
+        pendingEditors.clear();
+        for (const editor of changed) scanEditor(editor);
+      }
+    }, 160);
   }
 
   function positionPanel(rect) {
@@ -365,20 +422,44 @@
     scheduleScan();
   }
 
-  document.addEventListener("input", scheduleScan, true);
-  document.addEventListener("change", scheduleScan, true);
-  document.addEventListener("keyup", scheduleScan, true);
-  document.addEventListener("scroll", scheduleScan, true);
-  window.addEventListener("resize", scheduleScan, true);
+  document.addEventListener("input", event => scheduleScan(event.target), true);
+  document.addEventListener("change", event => scheduleScan(event.target), true);
+  document.addEventListener("focusin", event => {
+    if (isEditable(event.target)) scheduleScan(event.target);
+  }, true);
+  document.addEventListener("scroll", () => scheduleScan(null, true), true);
+  window.addEventListener("resize", () => scheduleScan(null, true), true);
   document.addEventListener("pointerdown", event => {
     if (event.target !== host && !panel.hidden) {
       hidePanel();
-      scheduleScan();
+      scheduleScan(null, true);
     }
   }, true);
 
-  const observer = new MutationObserver(scheduleScan);
-  observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  const observer = new MutationObserver(records => {
+    let needsDiscovery = false;
+    for (const record of records) {
+      const target = record.target instanceof Element ? record.target : record.target.parentElement;
+      if (!target || target.closest("#kannada-words-assistant-host")) continue;
+      const editor = target.closest("textarea,input[type='text'],input[type='search'],input[type='email'],input[type='url'],[contenteditable='true'],[contenteditable=''],[role='textbox']");
+      if (editor && isEditable(editor)) {
+        pendingEditors.add(editor);
+        continue;
+      }
+      if (record.type === "childList") {
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== Node.ELEMENT_NODE) continue;
+          if (isEditable(node) || node.querySelector("textarea,input[type='text'],input[type='search'],input[type='email'],input[type='url'],[contenteditable='true'],[contenteditable=''],[role='textbox']")) {
+            needsDiscovery = true;
+            break;
+          }
+        }
+      }
+    }
+    if (needsDiscovery) scheduleScan(null, true);
+    else if (pendingEditors.size) scheduleScan(Array.from(pendingEditors)[0]);
+  });
+  if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
   chrome.storage.local.get({ isEnabled: true }, settings => {
     enabled = settings.isEnabled !== false;
@@ -418,7 +499,7 @@
       clearMarks();
       hidePanel();
     } else {
-      scheduleScan();
+      scheduleScan(null, true);
     }
   });
 })();
