@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KannadaWords Writing Assistant</title>
+  <title>Tirulu – Kannada Writing Assistant</title>
   <style>
     body { width: 300px; margin: 0; padding: 16px; color: #202124; background: #fff; font: 13px/1.5 system-ui, "Noto Sans Kannada", sans-serif; }
     h1 { margin: 0 0 6px; color: #174ea6; font-size: 17px; }
@@ -15,15 +15,15 @@
   </style>
 </head>
 <body>
-  <h1>ಕನ್ನಡಪದಗಳು</h1>
-  <div>KannadaWords Writing Assistant</div>
+  <h1>ತಿರುಳು (Tirulu)</h1>
+  <div>Kannada Writing Assistant</div>
   <label class="toggle" for="enabled">
     <span>ಬರಹದ ನೆರವು ಸಕ್ರಿಯಗೊಳಿಸಿ</span>
     <input id="enabled" type="checkbox">
   </label>
-  <p>Select an exact Kannada word inside a text field or compatible editor. Choose “ಪದ ಪರ್ಯಾಯಗಳು” to see vocabulary-backed alternatives.</p>
+  <p>Write or paste Kannada in a supported text field or editor. Words with recorded alternatives are underlined automatically. Click an underline to view the choices.</p>
   <p class="hint">Nothing is changed automatically. Your text is replaced only after you choose an alternative. Unknown words and unreviewed suffix forms are not guessed.</p>
-  <p class="hint">Chrome desktop pilot. Complex editors may need separate compatibility work.</p>
+  <p class="hint">Chrome and Edge desktop pilot. Complex editors may need separate compatibility work.</p>
   <p><a href="https://kannadawords.vercel.app/" target="_blank" rel="noreferrer">Open KannadaWords vocabulary</a></p>
   <div class="status" id="status" aria-live="polite"></div>
   <script src="popup.js"></script>
