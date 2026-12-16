@@ -104,16 +104,24 @@ test("manifest loads the local vocabulary and inline editor assistant", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.version, "7.4.0");
   assert.match(manifest.name, /Tirulu/u);
-  assert.deepEqual(manifest.content_scripts[0].js, ["trie_converter.js", "morphology-engine.js", "studio/proofreader.js", "content.js"]);
-  for (const script of manifest.content_scripts[0].js) {
-    assert.ok(fs.existsSync(path.join(root, script)), `manifest script is missing: ${script}`);
+  assert.equal(manifest.version, "7.5.0");
+  assert.deepEqual(manifest.permissions.sort(), ["activeTab", "scripting", "storage"]);
+  assert.deepEqual(manifest.optional_host_permissions, ["http://*/*", "https://*/*"]);
+  assert.equal(manifest.content_scripts, undefined);
+  assert.equal(manifest.web_accessible_resources, undefined);
+  assert.equal(manifest.background.service_worker, "background.js");
+  for (const script of ["trie_converter.js", "morphology-engine.js", "studio/proofreader.js", "content.js", "background.js"]) {
+    assert.ok(fs.existsSync(path.join(root, script)), "extension script is missing: " + script);
   }
-  assert.ok(manifest.web_accessible_resources[0].resources.includes("vocabulary.json"));
+  const background = fs.readFileSync(path.join(root, "background.js"), "utf8");
+  assert.match(background, /TIRULU_LOAD_LOCAL_DICTIONARY/u);
+  assert.match(background, /chrome\\.runtime\\.getURL/u);
+  assert.doesNotMatch(background, /pageText|innerText/u);
 });
 
 
 test("browser scripts parse and implement editor-only automatic underlining", () => {
-  for (const file of ["content.js", "popup.js"]) {
+  for (const file of ["content.js", "popup.js", "background.js"]) {
     const source = fs.readFileSync(path.join(root, file), "utf8");
     assert.doesNotThrow(() => new vm.Script(source, { filename: file }));
   }
@@ -127,6 +135,11 @@ test("browser scripts parse and implement editor-only automatic underlining", ()
   assert.match(contentScript, /setRangeText\(replacement/u);
   assert.match(contentScript, /range\.deleteContents\(\)/u);
   assert.match(contentScript, /new MutationObserver/u);
+  assert.match(contentScript, /function isSensitiveField/u);
+  assert.match(contentScript, /one-time-code/u);
+  assert.match(contentScript, /data-sensitive/u);
+  assert.match(contentScript, /TIRULU_DISABLE/u);
+  assert.match(contentScript, /TIRULU_LOAD_LOCAL_DICTIONARY/u);
   assert.match(contentScript, /textarea,input\[type='text'\]/u);
   assert.doesNotMatch(contentScript, /document\.body\.innerText|tokenizeAndConvert/u);
 });
