@@ -262,7 +262,9 @@
       return;
     }
     const rect = element.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0 || getComputedStyle(element).visibility === "hidden") {
+    if (rect.width <= 0 || rect.height <= 0 || rect.bottom < 0 || rect.right < 0
+      || rect.top > window.innerHeight || rect.left > window.innerWidth
+      || getComputedStyle(element).visibility === "hidden") {
       const old = editorGroups.get(element);
       if (old) old.remove();
       editorGroups.delete(element);
@@ -425,7 +427,9 @@
   document.addEventListener("input", event => scheduleScan(event.target), true);
   document.addEventListener("change", event => scheduleScan(event.target), true);
   document.addEventListener("focusin", event => {
-    if (isEditable(event.target)) scheduleScan(event.target);
+    if (!isEditable(event.target)) return;
+    ensureVocabularyLoaded();
+    scheduleScan(event.target);
   }, true);
   document.addEventListener("scroll", () => scheduleScan(null, true), true);
   window.addEventListener("resize", () => scheduleScan(null, true), true);
@@ -461,35 +465,39 @@
   });
   if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
-  chrome.storage.local.get({ isEnabled: true }, settings => {
-    enabled = settings.isEnabled !== false;
-    const vocabPromise = fetch(chrome.runtime.getURL("vocabulary.json"))
-      .then(response => {
+  let vocabularyPromise = null;
+  function ensureVocabularyLoaded() {
+    if (!enabled || ready || vocabularyPromise) return;
+    vocabularyPromise = Promise.all([
+      fetch(chrome.runtime.getURL("vocabulary.json")).then(response => {
         if (!response.ok) throw new Error("Vocabulary index could not be loaded");
         return response.json();
-      })
-      .then(index => Promise.all((index.shards || []).map(file =>
+      }).then(index => Promise.all((index.shards || []).map(file =>
         fetch(chrome.runtime.getURL(file)).then(response => {
           if (!response.ok) throw new Error("Vocabulary shard could not be loaded: " + file);
           return response.json();
         })
-      )))
-      .then(shards => shards.flat());
+      ))).then(shards => shards.flat()),
+      fetch(chrome.runtime.getURL("morphology-rules.json"))
+        .then(response => response.ok ? response.json() : null)
+        .catch(() => null)
+    ]).then(([entries, rules]) => {
+      trie.loadDictionary({ entries });
+      if (typeof KannadaProofreader === "function") {
+        proofreader = new KannadaProofreader(entries, null, rules || {});
+      }
+      ready = true;
+      scheduleScan(null, true);
+    }).catch(error => {
+      vocabularyPromise = null;
+      console.error("[Tirulu] Vocabulary load failed:", error);
+    });
+  }
 
-    const rulesPromise = fetch(chrome.runtime.getURL("morphology-rules.json"))
-      .then(r => (r.ok ? r.json() : null))
-      .catch(() => null);
-
-    Promise.all([vocabPromise, rulesPromise])
-      .then(([entries, rules]) => {
-        trie.loadDictionary({ entries });
-        if (typeof KannadaProofreader === "function") {
-          proofreader = new KannadaProofreader(entries, null, rules || {});
-        }
-        ready = true;
-        scheduleScan();
-      })
-      .catch(error => console.error("[KannadaWords] Vocabulary load failed:", error));
+  // Read the small preference immediately; download and build the large
+  // vocabulary only after the user focuses an editable field.
+  chrome.storage.local.get({ isEnabled: true }, settings => {
+    enabled = settings.isEnabled !== false;
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
