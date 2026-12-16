@@ -20,7 +20,7 @@
     ":host { all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; }",
     ".kw-layer { position: fixed; inset: 0; pointer-events: none; }",
     ".kw-mirror { position: fixed; visibility: hidden; pointer-events: none; margin: 0; color: transparent; background: transparent; overflow: hidden; white-space: pre-wrap; }",
-    ".kw-mark { position: fixed; display: block; box-sizing: border-box; margin: 0; padding: 0; min-width: 2px; border: 0; border-bottom: 1.5px dotted #b71c1c; border-radius: 0; background: transparent; color: transparent; cursor: pointer; pointer-events: auto; appearance: none; -webkit-appearance: none; }",
+    ".kw-mark { position: fixed; display: block; box-sizing: border-box; margin: 0; padding: 0; min-width: 2px; border: 0; border-bottom: 1.5px dotted #26718a; border-radius: 0; background: transparent; color: transparent; cursor: pointer; pointer-events: auto; appearance: none; -webkit-appearance: none; }",
     ".kw-mark[data-kind='spelling'] { border-bottom: 2px wavy #d93025; }",
     ".kw-mark[data-kind='morphology'] { border-bottom: 1.5px dashed #0b57d0; }",
     ".kw-mark[data-kind='grammar'] { border-bottom: 2px double #b06000; }",
