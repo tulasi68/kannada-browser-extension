@@ -119,7 +119,8 @@ test("browser scripts parse and implement editor-only automatic underlining", ()
   assert.match(contentScript, /className = "kw-mark"/u);
   assert.match(contentScript, /border-bottom: 1\.5px dotted #26718a/u);
   assert.ok(contentScript.includes(".kw-mark[data-kind='spelling'] { border-bottom: 2px wavy #d93025; }"));
-  assert.match(contentScript, /ಪರ್ಯಾಯ ಪದಗಳು/u);
+  assert.match(contentScript, /ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು/u);
+  assert.match(contentScript, /ಕಾಗುಣಿತದ ತಪ್ಪೆಂದು ಗುರುತಿಸಿಲ್ಲ/u);
   assert.match(contentScript, /setRangeText\(replacement/u);
   assert.match(contentScript, /range\.deleteContents\(\)/u);
   assert.match(contentScript, /new MutationObserver/u);
