@@ -117,6 +117,8 @@ test("browser scripts parse and implement editor-only automatic underlining", ()
   const contentScript = fs.readFileSync(path.join(root, "content.js"), "utf8");
   assert.match(contentScript, /trie\.getSuggestions\(match\[0\]\)/u);
   assert.match(contentScript, /className = "kw-mark"/u);
+  assert.match(contentScript, /border-bottom: 1\.5px dotted #26718a/u);
+  assert.match(contentScript, /data-kind=\\'spelling\\'.*wavy/u);
   assert.match(contentScript, /ಪರ್ಯಾಯ ಪದಗಳು/u);
   assert.match(contentScript, /setRangeText\(replacement/u);
   assert.match(contentScript, /range\.deleteContents\(\)/u);
