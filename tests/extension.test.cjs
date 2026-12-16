@@ -104,7 +104,7 @@ test("manifest loads the local vocabulary and inline editor assistant", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.match(manifest.name, /Tirulu/u);
   assert.equal(manifest.version, "7.5.0");
-  assert.deepEqual(manifest.permissions.sort(), ["activeTab", "scripting", "storage"]);
+  assert.deepEqual(manifest.permissions.sort(), ["activeTab", "scripting"]);
   assert.deepEqual(manifest.optional_host_permissions, ["http://*/*", "https://*/*"]);
   assert.equal(manifest.content_scripts, undefined);
   assert.equal(manifest.web_accessible_resources, undefined);
