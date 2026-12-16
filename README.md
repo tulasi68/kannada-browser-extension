@@ -110,7 +110,11 @@ The extension does not contact the Kannadawords website at runtime for ordinary 
 3. Turn on **Developer mode**.
 4. Choose **Load unpacked** (Chrome/Edge) and select the extracted repository's top-level folder — the folder containing `manifest.json`.
 5. Pin **Tirulu** from the browser's Extensions menu.
-6. Open `test-editor.html` from the extracted folder, then test a normal website with a text box or textarea. No Python server or Studio tab is required for the browser extension.
+6. In the extracted repository folder, start a local test server with `python -m http.server 8000`.
+7. Open `http://localhost:8000/test-editor.html`.
+8. Click the Tirulu extension icon and choose **Enable on this site**. Approve the browser's site-access prompt. Tirulu will also work on future pages on that permitted site. To stop it, choose **Disable on this site**.
+
+Tirulu supports `http://` and `https://` sites only; opening the fixture directly as a `file://` page will not work. The permission is scoped to the hostname (browser host-permission patterns do not distinguish ports).
 
 The test page contains a text input, textarea, contenteditable field and ordinary webpage paragraph. The word **ಕ್ಷೀರ** should be underlined in the editable fields and offer **ಹಾಲು** when clicked. The ordinary paragraph must remain unchanged and must not be underlined. This fixture checks basic browser behaviour; it is not a substitute for testing real target editors.
 
@@ -132,7 +136,8 @@ The test page contains a text input, textarea, contenteditable field and ordinar
 - .github/workflows/sync-vocabulary.yml — daily and manually triggered vocabulary sync.
 - build-vocabulary.mjs — reproducible vocabulary build from KannadaWords.
 - tests/extension.test.cjs — vocabulary and integration regression tests.
-- popup.html / popup.js — extension enable/disable control.
+- popup.html / popup.js — explicit per-site permission and enable/disable controls.
+- background.js — reads packaged vocabulary files and supplies them to the content script without exposing them to websites.
 - morphology-rules.json — currently empty approval gate for any future reviewed morphology.
 
 ## Compatibility and privacy
