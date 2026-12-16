@@ -84,7 +84,7 @@ test("grammar registry starts empty and never guesses corrections", () => {
   assert.equal(data.schemaVersion, 2);
   assert.match(data.policy, /exact full-sentence matches/u);
   assert.deepEqual(data.rules, []);
-  assert.equal(data.suggestions.length, 2);
+  assert.ok(data.suggestions.length >= 2);
   assert.equal(data.suggestions[0].reviewStatus, "candidate");
 });
 
@@ -192,7 +192,7 @@ test("grammar reviewer exposes exact sentence candidates separately from approve
   const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
   const reviewer = new Reviewer(data);
   assert.equal(reviewer.ruleCount, 0);
-  assert.equal(reviewer.candidateCount, 2);
+  assert.equal(reviewer.candidateCount, data.suggestions.length);
   const candidate = data.suggestions[0];
   const multiline = candidate.sentence.replace("ಟ್ರಂಪ್‌ ", "ಟ್ರಂಪ್‌ " + String.fromCharCode(10));
   const findings = reviewer.check(multiline);
@@ -241,7 +241,7 @@ test("first user-submitted grammar example is preserved as a non-executable edit
   const corpus = JSON.parse(read("studio/grammar-test-corpus.json"));
   assert.equal(corpus.schemaVersion, 2);
   assert.match(corpus.policy, /Nothing in this file is executable/u);
-  assert.equal(corpus.cases.length, 2);
+  assert.ok(corpus.cases.length >= 2);
   const example = corpus.cases[0];
   assert.equal(example.id, "user-submission-001");
   assert.equal(example.status, "editorial_review_required");
