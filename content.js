@@ -291,6 +291,7 @@
       editorGroups.delete(element);
       return;
     }
+    if (element.isContentEditable) observeEditor(element);
     const group = createEditorGroup(element, rect);
     if (isTextControl(element)) addControlMarkers(element, group);
     else if (element.isContentEditable) addContentEditableMarkers(element, group);
@@ -464,6 +465,14 @@
     }
   }, true);
 
+  const observedEditors = new WeakSet();
+  function observeEditor(element) {
+    if (!observedEditors.has(element)) {
+      observer.observe(element, { childList: true, subtree: true, characterData: true });
+      observedEditors.add(element);
+    }
+  }
+
   const observer = new MutationObserver(records => {
     let needsDiscovery = false;
     for (const record of records) {
@@ -493,7 +502,7 @@
     if (needsDiscovery) scheduleScan(null, true);
     else if (pendingEditors.size) scheduleScan(Array.from(pendingEditors)[0]);
   });
-  if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true });
 
   let vocabularyPromise = null;
   function ensureVocabularyLoaded() {
