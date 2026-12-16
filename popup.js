@@ -7,7 +7,7 @@ async function activeHttpTab() {
   if (!tab || !tab.id || !tab.url) throw new Error("Open a normal website first.");
   const url = new URL(tab.url);
   if (!["http:", "https:"].includes(url.protocol)) throw new Error("Tirulu can run only on http:// and https:// websites.");
-  return { tab, originPattern: url.origin + "/*", host: url.host };
+  return { tab, originPattern: url.protocol + "//" + url.hostname + "/*", host: url.host };
 }
 function scriptId(host) { return "tirulu_" + host.replace(/[^a-zA-Z0-9_-]/g, "_"); }
 async function registerForSite(host, originPattern) {
