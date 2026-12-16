@@ -219,7 +219,7 @@ test("second editorial candidate matches a quoted question followed by ಎಂದ
   const candidate = data.suggestions.find(item => item.id === "editorial-candidate-user-submission-002");
   assert.ok(candidate);
   assert.equal(reviewer.ruleCount, 0);
-  assert.equal(reviewer.candidateCount, 2);
+  assert.equal(reviewer.candidateCount, data.suggestions.length);
   const findings = reviewer.check(candidate.sentence);
   assert.equal(findings.length, 1);
   assert.equal(findings[0].ruleId, candidate.id);
