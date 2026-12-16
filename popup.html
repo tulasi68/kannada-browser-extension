@@ -1,31 +1,12 @@
 <!doctype html>
-<html lang="kn">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tirulu – Kannada Writing Assistant</title>
-  <style>
-    body { width: 300px; margin: 0; padding: 16px; color: #202124; background: #fff; font: 13px/1.5 system-ui, "Noto Sans Kannada", sans-serif; }
-    h1 { margin: 0 0 6px; color: #174ea6; font-size: 17px; }
-    p { margin: 8px 0; }
-    .toggle { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-weight: 600; }
-    .hint { color: #5f6368; font-size: 12px; }
-    .status { min-height: 18px; color: #137333; font-size: 12px; }
-    a { color: #174ea6; }
-  </style>
-</head>
-<body>
-  <h1>ತಿರುಳು (Tirulu)</h1>
-  <div>Kannada Writing Assistant</div>
-  <label class="toggle" for="enabled">
-    <span>ಬರಹದ ನೆರವು ಸಕ್ರಿಯಗೊಳಿಸಿ</span>
-    <input id="enabled" type="checkbox">
-  </label>
-  <p>Write or paste Kannada in a supported text field or editor. Words with recorded alternatives are underlined automatically. Click an underline to view the choices.</p>
-  <p class="hint">Nothing is changed automatically. Your text is replaced only after you choose an alternative. Unknown words and unreviewed suffix forms are not guessed.</p>
-  <p class="hint">Chrome and Edge desktop pilot. Complex editors may need separate compatibility work.</p>
-  <p><a href="https://kannadawords.vercel.app/" target="_blank" rel="noreferrer">Open KannadaWords vocabulary</a></p>
-  <div class="status" id="status" aria-live="polite"></div>
-  <script src="popup.js"></script>
-</body>
-</html>
+<html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tirulu – Kannada Writing Assistant</title>
+<style>
+body{width:300px;margin:0;padding:16px;color:#202124;background:#fff;font:13px/1.5 system-ui,"Noto Sans Kannada",sans-serif}h1{margin:0 0 6px;color:#174ea6;font-size:17px}p{margin:8px 0}button{width:100%;margin:6px 0;padding:9px 10px;border:1px solid #dadce0;border-radius:7px;background:#f1f5fb;color:#174ea6;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.45;cursor:default}.hint,.status{color:#5f6368;font-size:12px}.status{min-height:36px}a{color:#174ea6}
+</style></head><body>
+<h1>ತಿರುಳು (Tirulu)</h1><div>Kannada Writing Assistant</div>
+<button id="enable-site" type="button">ಈ ತಾಣದಲ್ಲಿ ತಿರುಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ</button>
+<button id="disable-site" type="button">ಈ ತಾಣದಲ್ಲಿ ತಿರುಳನ್ನು ನಿಲ್ಲಿಸಿ</button>
+<div class="status" id="status" aria-live="polite">ತಾಣದ ಅನುಮತಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</div>
+<p>ತಿರುಳು ಅನುಮತಿ ನೀಡಿದ ತಾಣದಲ್ಲಿನ ಬರಹದ ಜಾಗಗಳಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ. ಅಡಿಗೆರೆ ಇರುವ ಪದವನ್ನು ಒತ್ತಿ ಪರ್ಯಾಯಗಳನ್ನು ನೋಡಿ.</p>
+<p class="hint">ಪದಗಳು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಪರಿಶೀಲಿಸಲ್ಪಡುತ್ತವೆ. ಪಠ್ಯವನ್ನು ಸರ್ವರ್‌ಗೆ ಕಳುಹಿಸುವುದಿಲ್ಲ. ಪಾಸ್‌ವರ್ಡ್, ಪಾವತಿ ಮತ್ತು ಒಮ್ಮೆ-ಬಳಕೆಯ ಕೋಡ್ ಕ್ಷೇತ್ರಗಳನ್ನು ಬಿಟ್ಟುಬಿಡಲಾಗುತ್ತದೆ.</p>
+<p><a href="https://kannadawords.vercel.app/" target="_blank" rel="noreferrer">Open KannadaWords vocabulary</a></p><script src="popup.js"></script></body></html>
