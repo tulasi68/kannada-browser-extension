@@ -102,9 +102,9 @@ test("morphology remains disabled until linguistic paradigms are reviewed", () =
 test("manifest loads the local vocabulary and inline editor assistant", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, "7.2.0");
+  assert.equal(manifest.version, "7.3.0");
   assert.match(manifest.name, /KannadaWords/u);
-  assert.deepEqual(manifest.content_scripts[0].js, ["trie_converter.js", "content.js"]);
+  assert.deepEqual(manifest.content_scripts[0].js, ["trie_converter.js", "morphology-engine.js", "proofreader.js", "content.js"]);
   assert.ok(manifest.web_accessible_resources[0].resources.includes("vocabulary.json"));
 });
 
@@ -115,9 +115,12 @@ test("browser scripts parse and implement editor-only automatic underlining", ()
     assert.doesNotThrow(() => new vm.Script(source, { filename: file }));
   }
   const contentScript = fs.readFileSync(path.join(root, "content.js"), "utf8");
-  assert.match(contentScript, /trie\.getSuggestions\(match\[0\]\)/u);
+  assert.match(contentScript, /trie\.getSuggestions\(word\)/u);
   assert.match(contentScript, /className = "kw-mark"/u);
-  assert.match(contentScript, /ಪರ್ಯಾಯ ಪದಗಳು/u);
+  assert.match(contentScript, /border-bottom: 1\.5px dotted #26718a/u);
+  assert.ok(contentScript.includes(".kw-mark[data-kind='spelling'] { border-bottom: 2px wavy #d93025; }"));
+  assert.match(contentScript, /ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು/u);
+  assert.match(contentScript, /ಕಾಗುಣಿತದ ತಪ್ಪೆಂದು ಗುರುತಿಸಿಲ್ಲ/u);
   assert.match(contentScript, /setRangeText\(replacement/u);
   assert.match(contentScript, /range\.deleteContents\(\)/u);
   assert.match(contentScript, /new MutationObserver/u);

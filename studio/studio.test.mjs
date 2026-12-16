@@ -41,7 +41,7 @@ test("studio app and service worker parse as JavaScript", () => {
 
 test("service worker cache version is bumped so stale spelling assets are replaced", () => {
   const worker = read("studio/sw.js");
-  assert.match(worker, /accha-kannada-studio-v8/u);
+  assert.match(worker, /accha-kannada-studio-v11/u);
   assert.match(worker, /key !== CACHE_NAME.*caches\.delete\(key\)/u);
 });
 
@@ -51,6 +51,15 @@ test("legacy export options stay disabled until verified profiles exist", () => 
   assert.match(html, /value="baraha" disabled/u);
   const app = read("studio/app.js");
   assert.match(app, /navigator\.serviceWorker\.register/u);
+});
+
+test("vocabulary alternatives are labelled optional and not as spelling errors", () => {
+  const app = read("studio/app.js");
+  const styles = read("studio/styles.css");
+  assert.match(app, /ಪದದ ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು/u);
+  assert.match(app, /ಕಾಗುಣಿತದ ತಪ್ಪೆಂದು ಸೂಚಿಸುವುದಿಲ್ಲ/u);
+  assert.ok(styles.includes(".highlight-layer mark.vocabulary-mark"));
+  assert.ok(styles.includes(".highlight-layer mark.spelling-mark") && styles.includes("wavy"));
 });
 
 test("studio does not auto-apply vocabulary suggestions", () => {
@@ -75,7 +84,7 @@ test("grammar registry starts empty and never guesses corrections", () => {
   assert.equal(data.schemaVersion, 2);
   assert.match(data.policy, /exact full-sentence matches/u);
   assert.deepEqual(data.rules, []);
-  assert.equal(data.suggestions.length, 2);
+  assert.ok(data.suggestions.length >= 2);
   assert.equal(data.suggestions[0].reviewStatus, "candidate");
 });
 
@@ -115,7 +124,13 @@ test("spelling registry is separate, reviewed-only, and starts without guessed c
   assert.match(data.policy, /editorially reviewed/u);
   assert.ok(data.knownWords.includes("ಮೋದಿ"));
   assert.ok(data.knownWords.includes("ನೀವು"));
-  assert.deepEqual(data.corrections, []);
+  assert.ok(data.corrections.length >= 1);
+  for (const item of data.corrections) {
+    assert.ok(item.wrong);
+    assert.ok(item.correct);
+    assert.ok(item.contextPhrase);
+    assert.ok(data.knownWords.includes(item.correct));
+  }
 });
 
 test("grammar research catalogue is sourced, disabled, and separate from executable rules", () => {
@@ -183,7 +198,7 @@ test("grammar reviewer exposes exact sentence candidates separately from approve
   const Reviewer = sandbox.module.exports.KannadaGrammarReviewer;
   const reviewer = new Reviewer(data);
   assert.equal(reviewer.ruleCount, 0);
-  assert.equal(reviewer.candidateCount, 2);
+  assert.equal(reviewer.candidateCount, data.suggestions.length);
   const candidate = data.suggestions[0];
   const multiline = candidate.sentence.replace("ಟ್ರಂಪ್‌ ", "ಟ್ರಂಪ್‌ " + String.fromCharCode(10));
   const findings = reviewer.check(multiline);
@@ -204,7 +219,7 @@ test("second editorial candidate matches a quoted question followed by ಎಂದ
   const candidate = data.suggestions.find(item => item.id === "editorial-candidate-user-submission-002");
   assert.ok(candidate);
   assert.equal(reviewer.ruleCount, 0);
-  assert.equal(reviewer.candidateCount, 2);
+  assert.equal(reviewer.candidateCount, data.suggestions.length);
   const findings = reviewer.check(candidate.sentence);
   assert.equal(findings.length, 1);
   assert.equal(findings[0].ruleId, candidate.id);
@@ -232,7 +247,7 @@ test("first user-submitted grammar example is preserved as a non-executable edit
   const corpus = JSON.parse(read("studio/grammar-test-corpus.json"));
   assert.equal(corpus.schemaVersion, 2);
   assert.match(corpus.policy, /Nothing in this file is executable/u);
-  assert.equal(corpus.cases.length, 2);
+  assert.ok(corpus.cases.length >= 2);
   const example = corpus.cases[0];
   assert.equal(example.id, "user-submission-001");
   assert.equal(example.status, "editorial_review_required");

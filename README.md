@@ -17,7 +17,7 @@ Tirulu builds on the curated vocabulary maintained by the [KannadaWords applicat
 
 ## Purpose
 
-This is a **word-level Kannada writing assistant**. While you write or paste Kannada text into a supported editor, the extension identifies exact words in the curated KannadaWords vocabulary that have alternatives and marks them with a subtle dotted underline.
+This is a **word-level Kannada writing assistant**. While you write or paste Kannada text into a supported editor, the extension identifies exact words in the curated KannadaWords vocabulary that have alternatives and marks them with a subtle blue dotted underline. This is an optional vocabulary prompt, not a spelling-error warning: the original Kannada word may already be correct.
 
 Click an underlined word to view its recorded native-Kannada alternatives and usage notes. Choose an alternative to replace only that word.
 
@@ -60,7 +60,7 @@ Unknown words and forms that are not exact vocabulary entries are left alone. Th
 
 - Chrome Manifest V3.
 - Local loading of the bundled KannadaWords vocabulary and shards.
-- Separate spelling review driven only by exact, editorially reviewed correction pairs; vocabulary similarity alone never marks a word as misspelled.
+- Separate spelling review driven only by exact, editorially reviewed correction pairs; spelling findings use a red wavy underline, while optional vocabulary alternatives use a blue dotted underline. Vocabulary similarity alone never marks a word as misspelled.
 - Exact-form lookup only; no suffix heuristics.
 - Automatic underlining in supported text inputs, textareas and contenteditable editors.
 - Click an underline to open an alternatives panel.

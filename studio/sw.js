@@ -1,4 +1,4 @@
-const CACHE_NAME = "accha-kannada-studio-v10";
+const CACHE_NAME = "accha-kannada-studio-v11";
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);

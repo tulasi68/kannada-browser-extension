@@ -1,9 +1,12 @@
 {
   "schemaVersion": 1,
   "policy": "Deterministic rules only. No generic suffix auto-rewrites without paradigm validation; agreement and sandhi rules are advisory until verified against regression fixtures.",
-  "approvedRootParadigms": [
+  "approvedRootParadigms": [],
+  "candidateRootParadigms": [
     {
       "id": "noun-vibhakti-standard",
+      "status": "editorial-review-required",
+      "note": "Candidate paradigm retained for review only; do not activate until noun classes, governed suffixes and positive/negative examples are linguistically validated.",
       "pos": "noun",
       "stemClass": "kannada-noun",
       "suffixes": [
