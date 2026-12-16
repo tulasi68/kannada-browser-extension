@@ -124,7 +124,13 @@ test("spelling registry is separate, reviewed-only, and starts without guessed c
   assert.match(data.policy, /editorially reviewed/u);
   assert.ok(data.knownWords.includes("ಮೋದಿ"));
   assert.ok(data.knownWords.includes("ನೀವು"));
-  assert.deepEqual(data.corrections, []);
+  assert.ok(data.corrections.length >= 1);
+  for (const item of data.corrections) {
+    assert.ok(item.wrong);
+    assert.ok(item.correct);
+    assert.ok(item.contextPhrase);
+    assert.ok(data.knownWords.includes(item.correct));
+  }
 });
 
 test("grammar research catalogue is sourced, disabled, and separate from executable rules", () => {
