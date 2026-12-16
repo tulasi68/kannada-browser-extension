@@ -460,6 +460,12 @@
         }
       }
     }
+    for (const [element, group] of editorGroups) {
+      if (!element.isConnected) {
+        group.remove();
+        editorGroups.delete(element);
+      }
+    }
     if (needsDiscovery) scheduleScan(null, true);
     else if (pendingEditors.size) scheduleScan(Array.from(pendingEditors)[0]);
   });
