@@ -56,7 +56,7 @@ There is no need to select the word first or use a separate toolbar button. Noth
 
 Unknown words and forms that are not exact vocabulary entries are left alone. The extension does not strip suffixes or manufacture inflected alternatives. When a vocabulary entry is marked ambiguous, its recorded choices are presented as choices; the extension does not decide which one is correct.
 
-## Current implementation (7.2.0)
+## Current implementation (7.4.0)
 
 - Chrome Manifest V3.
 - Local loading of the bundled KannadaWords vocabulary and shards.
@@ -103,11 +103,12 @@ The extension does not contact the Kannadawords website at runtime for ordinary 
 
 ## Install locally and run the test page
 
-1. Use a supported desktop browser with extension support.
-2. Open its extensions page.
-3. Enable developer mode and choose **Load unpacked** (Chrome/Chromium-based browsers).
-4. Choose this repository's root folder.
-5. Open test-editor.html from the downloaded repository.
+1. Download the repository from GitHub using **Code → Download ZIP**, then extract the ZIP to a permanent folder on your laptop. Do not delete or move that folder after installation.
+2. In Chrome, open `chrome://extensions`. In Microsoft Edge, open `edge://extensions`.
+3. Turn on **Developer mode**.
+4. Choose **Load unpacked** (Chrome/Edge) and select the extracted repository's top-level folder — the folder containing `manifest.json`.
+5. Pin **Tirulu** from the browser's Extensions menu.
+6. Open `test-editor.html` from the extracted folder, then test a normal website with a text box or textarea. No Python server or Studio tab is required for the browser extension.
 
 The test page contains a text input, textarea, contenteditable field and ordinary webpage paragraph. The word **ಕ್ಷೀರ** should be underlined in the editable fields and offer **ಹಾಲು** when clicked. The ordinary paragraph must remain unchanged and must not be underlined. This fixture checks basic browser behaviour; it is not a substitute for testing real target editors.
 
@@ -121,7 +122,7 @@ The test page contains a text input, textarea, contenteditable field and ordinar
 
 ## Main files
 
-- manifest.json — Chrome Manifest V3 configuration.
+- manifest.json — Chrome Manifest V3 configuration (loads the shared proofreader from `studio/proofreader.js`).
 - content.js — editor detection, inline underlining, alternatives panel and explicit replacement.
 - trie_converter.js — exact vocabulary lookup.
 - vocabulary.json and vocabulary-*.json — local vocabulary index and shards, synced from both canonical KannadaWords vocabulary datasets.
