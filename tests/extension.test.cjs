@@ -102,7 +102,6 @@ test("morphology remains disabled until linguistic paradigms are reviewed", () =
 test("manifest loads the local vocabulary and inline editor assistant", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, "7.4.0");
   assert.match(manifest.name, /Tirulu/u);
   assert.equal(manifest.version, "7.5.0");
   assert.deepEqual(manifest.permissions.sort(), ["activeTab", "scripting", "storage"]);
@@ -115,7 +114,7 @@ test("manifest loads the local vocabulary and inline editor assistant", () => {
   }
   const background = fs.readFileSync(path.join(root, "background.js"), "utf8");
   assert.match(background, /TIRULU_LOAD_LOCAL_DICTIONARY/u);
-  assert.match(background, /chrome\\.runtime\\.getURL/u);
+  assert.match(background, /chrome\.runtime\.getURL/u);
   assert.doesNotMatch(background, /pageText|innerText/u);
 });
 
@@ -140,6 +139,10 @@ test("browser scripts parse and implement editor-only automatic underlining", ()
   assert.match(contentScript, /data-sensitive/u);
   assert.match(contentScript, /TIRULU_DISABLE/u);
   assert.match(contentScript, /TIRULU_LOAD_LOCAL_DICTIONARY/u);
+  const popupScript = fs.readFileSync(path.join(root, "popup.js"), "utf8");
+  assert.match(popupScript, /registerContentScripts/u);
+  assert.match(popupScript, /unregisterContentScripts/u);
+  assert.match(popupScript, /originPattern/u);
   assert.match(contentScript, /textarea,input\[type='text'\]/u);
   assert.doesNotMatch(contentScript, /document\.body\.innerText|tokenizeAndConvert/u);
 });
