@@ -56,7 +56,7 @@ There is no need to select the word first or use a separate toolbar button. Noth
 
 Unknown words and forms that are not exact vocabulary entries are left alone. The extension does not strip suffixes or manufacture inflected alternatives. When a vocabulary entry is marked ambiguous, its recorded choices are presented as choices; the extension does not decide which one is correct.
 
-## Current implementation (7.5.0)
+## Current implementation (7.5.1)
 
 - Chrome Manifest V3 with optional per-site host permissions; Tirulu is not injected on every website.
 - Explicit site activation from the extension popup; only the active website origin is granted access.
@@ -145,3 +145,26 @@ The test page contains a text input, textarea, contenteditable field and ordinar
 This is an editor pilot, not a universal plugin for every writing application. Tirulu requests access only to the current website after the writer chooses **Enable on this site**. It uses optional `http://*/*` and `https://*/*` host patterns; it does not request access to browser-internal pages, local files or every website by default. It runs in the top frame only. Disabling a site removes that site's host permission; reload the page to fully unload the injected code.
 
 Page text is processed locally and is not sent to a server. The extension service worker reads only the packaged vocabulary and morphology files and returns them to the extension content script; page text is never sent to the service worker. Vocabulary files are not declared as web-accessible resources. Password, payment-card, one-time-code and fields marked `data-private` or `data-sensitive` are excluded. The extension only replaces a word after the writer explicitly chooses an alternative.
+
+---
+
+## Commercial pilot packaging (v7.5.1+)
+
+Gap-closure files for a controlled commercial pilot:
+
+| File | Purpose |
+|------|---------|
+| [PRIVACY.md](PRIVACY.md) | Privacy policy suitable for Chrome Web Store |
+| [STORE_LISTING.md](STORE_LISTING.md) | Draft Store listing, permission justifications, screenshot checklist |
+| [COMMERCIAL_READINESS.md](COMMERCIAL_READINESS.md) | What is closed in-repo vs what still needs human action |
+
+```sh
+# Generate Store icons (requires Pillow)
+npm run generate:icons
+
+# Create upload zip (excludes tests, CSV, .git)
+npm run package
+# → dist/tirulu-extension.zip
+```
+
+Do not claim Google Docs or complex CMS support until those editors are piloted and documented.
