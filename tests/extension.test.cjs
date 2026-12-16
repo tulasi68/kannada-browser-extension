@@ -30,66 +30,66 @@ test("Markdown importer preserves blank alternative cells and notes", () => {
   const source = [
     "| # | Input Word | Primary Accha Kannada | Alternative Native Options | Nuance / Usage Note |",
     "| --- | --- | --- | --- | --- |",
-    "| 1 | ಮೂಲಪದ | ಹೊಸಪದ |  | ಬಳಕೆಯ ಸೂಚನೆ |"
+    "| 1 | \u0cae\u0cc2\u0cb2\u0caa\u0ca6 | \u0cb9\u0cca\u0cb8\u0caa\u0ca6 |  | \u0cac\u0cb3\u0c95\u0cc6\u0caf \u0cb8\u0cc2\u0c9a\u0ca8\u0cc6 |"
   ].join("\n");
   const rows = parseMarkdownRows(source);
   const result = buildVocabularyIndex(rows);
   assert.equal(result.length, 1);
-  assert.equal(result[0].primary, "ಹೊಸಪದ");
+  assert.equal(result[0].primary, "\u0cb9\u0cca\u0cb8\u0caa\u0ca6");
   assert.deepEqual(result[0].alternatives, []);
-  assert.deepEqual(result[0].notes, ["ಬಳಕೆಯ ಸೂಚನೆ"]);
+  assert.deepEqual(result[0].notes, ["\u0cac\u0cb3\u0c95\u0cc6\u0caf \u0cb8\u0cc2\u0c9a\u0ca8\u0cc6"]);
 });
 
 test("CSV importer handles quoted commas and escaped quotes", () => {
-  const source = 'Input Word,Primary,Alternatives,Note\n"ಮೂಲಪದ","ಹೊಸಪದ","ಪರ್ಯಾಯ, ಇನ್ನೊಂದು","ಅರ್ಥ ""ವಿವರ"""\n';
+  const source = 'Input Word,Primary,Alternatives,Note\n"\u0cae\u0cc2\u0cb2\u0caa\u0ca6","\u0cb9\u0cca\u0cb8\u0caa\u0ca6","\u0caa\u0cb0\u0ccd\u0caf\u0cbe\u0caf, \u0c87\u0ca8\u0ccd\u0ca8\u0cca\u0c82\u0ca6\u0cc1","\u0c85\u0cb0\u0ccd\u0ca5 ""\u0cb5\u0cbf\u0cb5\u0cb0"""\n';
   const result = parseVocabularyFile(source, "sample.csv");
   assert.equal(result.length, 1);
-  assert.deepEqual(result[0].alternatives, ["ಪರ್ಯಾಯ", "ಇನ್ನೊಂದು"]);
-  assert.equal(result[0].notes[0], 'ಅರ್ಥ "ವಿವರ"');
+  assert.deepEqual(result[0].alternatives, ["\u0caa\u0cb0\u0ccd\u0caf\u0cbe\u0caf", "\u0c87\u0ca8\u0ccd\u0ca8\u0cca\u0c82\u0ca6\u0cc1"]);
+  assert.equal(result[0].notes[0], '\u0c85\u0cb0\u0ccd\u0ca5 "\u0cb5\u0cbf\u0cb5\u0cb0"');
 });
 
 test("JSON importer accepts phrase and root maps", () => {
   const source = JSON.stringify({
-    phrases: { "ಹಳೆಯ ಮಾತು": { primary: "ಹೊಸ ಮಾತು", alts: ["ಮತ್ತೊಂದು"] } },
-    roots: { "ಮೂಲಪದ": { primary: "ಹೊಸಪದ", note: "ಸೂಚನೆ" } }
+    phrases: { "\u0cb9\u0cb3\u0cc6\u0caf \u0cae\u0cbe\u0ca4\u0cc1": { primary: "\u0cb9\u0cca\u0cb8 \u0cae\u0cbe\u0ca4\u0cc1", alts: ["\u0cae\u0ca4\u0ccd\u0ca4\u0cca\u0c82\u0ca6\u0cc1"] } },
+    roots: { "\u0cae\u0cc2\u0cb2\u0caa\u0ca6": { primary: "\u0cb9\u0cca\u0cb8\u0caa\u0ca6", note: "\u0cb8\u0cc2\u0c9a\u0ca8\u0cc6" } }
   });
   const result = parseVocabularyFile(source, "dictionary.json");
   assert.equal(result.length, 2);
-  assert.ok(result.some(entry => entry.inputWord === "ಹಳೆಯ ಮಾತು"));
-  assert.ok(result.some(entry => entry.inputWord === "ಮೂಲಪದ"));
+  assert.ok(result.some(entry => entry.inputWord === "\u0cb9\u0cb3\u0cc6\u0caf \u0cae\u0cbe\u0ca4\u0cc1"));
+  assert.ok(result.some(entry => entry.inputWord === "\u0cae\u0cc2\u0cb2\u0caa\u0ca6"));
 });
 
 test("writer suggestions are returned only for an exact selected vocabulary form", () => {
   const trie = new AccagannadaTrie();
   trie.loadDictionary({ entries: [
-    { inputWord: "ಕ್ಷೀರ", primary: "ಹಾಲು", alternatives: ["ಹಾಲು ಪದ"], ambiguous: false },
-    { inputWord: "ಗೊಂದಲ", primary: "ತಿಕ್ಕಾಟ", alternatives: ["ಗೋಜಲು"], ambiguous: true }
+    { inputWord: "\u0c95\u0ccd\u0cb7\u0cc0\u0cb0", primary: "\u0cb9\u0cbe\u0cb2\u0cc1", alternatives: ["\u0cb9\u0cbe\u0cb2\u0cc1 \u0caa\u0ca6"], ambiguous: false },
+    { inputWord: "\u0c97\u0cca\u0c82\u0ca6\u0cb2", primary: "\u0ca4\u0cbf\u0c95\u0ccd\u0c95\u0cbe\u0c9f", alternatives: ["\u0c97\u0ccb\u0c9c\u0cb2\u0cc1"], ambiguous: true }
   ] });
-  assert.deepEqual(trie.getSuggestions("ಕ್ಷೀರ").options, ["ಹಾಲು", "ಹಾಲು ಪದ"]);
-  assert.equal(trie.getSuggestions("ಕ್ಷೀರದ"), null);
-  assert.equal(trie.getSuggestions("ಅಪರಿಚಿತಪದ"), null);
+  assert.deepEqual(trie.getSuggestions("\u0c95\u0ccd\u0cb7\u0cc0\u0cb0").options, ["\u0cb9\u0cbe\u0cb2\u0cc1", "\u0cb9\u0cbe\u0cb2\u0cc1 \u0caa\u0ca6"]);
+  assert.equal(trie.getSuggestions("\u0c95\u0ccd\u0cb7\u0cc0\u0cb0\u0ca6"), null);
+  assert.equal(trie.getSuggestions("\u0c85\u0caa\u0cb0\u0cbf\u0c9a\u0cbf\u0ca4\u0caa\u0ca6"), null);
 });
 
 test("ambiguous entries expose their recorded choices without selecting one automatically", () => {
   const trie = new AccagannadaTrie();
   trie.loadDictionary({ entries: [
-    { inputWord: "ಗೊಂದಲ", primary: "ತಿಕ್ಕಾಟ", alternatives: ["ಗೋಜಲು"], ambiguous: true }
+    { inputWord: "\u0c97\u0cca\u0c82\u0ca6\u0cb2", primary: "\u0ca4\u0cbf\u0c95\u0ccd\u0c95\u0cbe\u0c9f", alternatives: ["\u0c97\u0ccb\u0c9c\u0cb2\u0cc1"], ambiguous: true }
   ] });
-  const result = trie.getSuggestions("ಗೊಂದಲ");
+  const result = trie.getSuggestions("\u0c97\u0cca\u0c82\u0ca6\u0cb2");
   assert.equal(result.ambiguous, true);
-  assert.deepEqual(result.options, ["ತಿಕ್ಕಾಟ", "ಗೋಜಲು"]);
+  assert.deepEqual(result.options, ["\u0ca4\u0cbf\u0c95\u0ccd\u0c95\u0cbe\u0c9f", "\u0c97\u0ccb\u0c9c\u0cb2\u0cc1"]);
 });
 
 test("bundled vocabulary preserves exact primary and alternative choices", () => {
   const trie = new AccagannadaTrie();
   trie.loadDictionary({ entries });
-  assert.deepEqual(trie.getSuggestions("ಕ್ಷೀರ").options, ["ಹಾಲು"]);
+  assert.deepEqual(trie.getSuggestions("\u0c95\u0ccd\u0cb7\u0cc0\u0cb0").options, ["\u0cb9\u0cbe\u0cb2\u0cc1"]);
   const ambiguous = entries.find(entry => entry.ambiguous && entry.primary);
   assert.ok(ambiguous, "master vocabulary should retain ambiguous source forms");
   const result = trie.getSuggestions(ambiguous.inputWord);
   assert.equal(result.ambiguous, true);
   assert.ok(result.options.includes(ambiguous.primary));
-  assert.equal(trie.getSuggestions(ambiguous.inputWord + "ದ"), null);
+  assert.equal(trie.getSuggestions(ambiguous.inputWord + "\u0ca6"), null);
 });
 
 test("morphology remains disabled until linguistic paradigms are reviewed", () => {
@@ -103,12 +103,14 @@ test("manifest loads the local vocabulary and inline editor assistant", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
   assert.match(manifest.name, /Tirulu/u);
-  assert.equal(manifest.version, "7.5.0");
+  assert.match(manifest.version, /^7\.5\.\d+$/);
   assert.deepEqual(manifest.permissions.sort(), ["activeTab", "scripting"]);
   assert.deepEqual(manifest.optional_host_permissions, ["http://*/*", "https://*/*"]);
   assert.equal(manifest.content_scripts, undefined);
   assert.equal(manifest.web_accessible_resources, undefined);
   assert.equal(manifest.background.service_worker, "background.js");
+  assert.ok(manifest.icons && manifest.icons["128"], "manifest must declare a 128px icon for Store packaging");
+  assert.ok(manifest.homepage_url, "manifest should include homepage_url");
   for (const script of ["trie_converter.js", "morphology-engine.js", "studio/proofreader.js", "content.js", "background.js"]) {
     assert.ok(fs.existsSync(path.join(root, script)), "extension script is missing: " + script);
   }
@@ -118,6 +120,14 @@ test("manifest loads the local vocabulary and inline editor assistant", () => {
   assert.doesNotMatch(background, /pageText|innerText/u);
 });
 
+test("privacy and commercial readiness docs are present", () => {
+  for (const doc of ["PRIVACY.md", "STORE_LISTING.md", "COMMERCIAL_READINESS.md"]) {
+    assert.ok(fs.existsSync(path.join(root, doc)), "missing " + doc);
+  }
+  const privacy = fs.readFileSync(path.join(root, "PRIVACY.md"), "utf8");
+  assert.match(privacy, /not sent to a server/i);
+  assert.match(privacy, /per site/i);
+});
 
 test("browser scripts parse and implement editor-only automatic underlining", () => {
   for (const file of ["content.js", "popup.js", "background.js"]) {
@@ -129,8 +139,8 @@ test("browser scripts parse and implement editor-only automatic underlining", ()
   assert.match(contentScript, /className = "kw-mark"/u);
   assert.match(contentScript, /border-bottom: 1\.5px dotted #26718a/u);
   assert.ok(contentScript.includes(".kw-mark[data-kind='spelling'] { border-bottom: 2px wavy #d93025; }"));
-  assert.match(contentScript, /ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು/u);
-  assert.match(contentScript, /ಕಾಗುಣಿತದ ತಪ್ಪೆಂದು ಗುರುತಿಸಿಲ್ಲ/u);
+  assert.match(contentScript, /\u0c90\u0c9a\u0ccd\u0c9b\u0cbf\u0c95 \u0caa\u0cb0\u0ccd\u0caf\u0cbe\u0caf\u0c97\u0cb3\u0cc1/u);
+  assert.match(contentScript, /\u0c95\u0cbe\u0c97\u0cc1\u0ca3\u0cbf\u0ca4\u0ca6 \u0ca4\u0caa\u0ccd\u0caa\u0cc6\u0c82\u0ca6\u0cc1 \u0c97\u0cc1\u0cb0\u0cc1\u0ca4\u0cbf\u0cb8\u0cbf\u0cb2\u0ccd\u0cb2/u);
   assert.match(contentScript, /setRangeText\(replacement/u);
   assert.match(contentScript, /range\.deleteContents\(\)/u);
   assert.match(contentScript, /new MutationObserver/u);
