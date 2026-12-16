@@ -41,7 +41,7 @@ test("studio app and service worker parse as JavaScript", () => {
 
 test("service worker cache version is bumped so stale spelling assets are replaced", () => {
   const worker = read("studio/sw.js");
-  assert.match(worker, /accha-kannada-studio-v8/u);
+  assert.match(worker, /accha-kannada-studio-v11/u);
   assert.match(worker, /key !== CACHE_NAME.*caches\.delete\(key\)/u);
 });
 
@@ -51,6 +51,15 @@ test("legacy export options stay disabled until verified profiles exist", () => 
   assert.match(html, /value="baraha" disabled/u);
   const app = read("studio/app.js");
   assert.match(app, /navigator\.serviceWorker\.register/u);
+});
+
+test("vocabulary alternatives are labelled optional and not as spelling errors", () => {
+  const app = read("studio/app.js");
+  const styles = read("studio/styles.css");
+  assert.match(app, /ಪದದ ಐಚ್ಛಿಕ ಪರ್ಯಾಯಗಳು/u);
+  assert.match(app, /ಕಾಗುಣಿತದ ತಪ್ಪೆಂದು ಸೂಚಿಸುವುದಿಲ್ಲ/u);
+  assert.match(styles, /mark\\.vocabulary-mark/u);
+  assert.match(styles, /mark\\.spelling-mark.*wavy/u);
 });
 
 test("studio does not auto-apply vocabulary suggestions", () => {
