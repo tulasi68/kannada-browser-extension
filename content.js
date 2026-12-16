@@ -529,24 +529,8 @@
     }).catch(error => { vocabularyPromise = null; console.error("[Tirulu] Vocabulary load failed:", error); });
   }
 
-  // Read the small preference immediately; download and build the large
-  // vocabulary only after the user focuses an editable field.
-  chrome.storage.local.get({ isEnabled: true }, settings => {
-    enabled = settings.isEnabled !== false;
-  });
-
+  // Vocabulary is loaded only after the writer focuses an editable field.
   chrome.runtime.onMessage.addListener(message => {
     if (message && message.type === "TIRULU_DISABLE") { enabled = false; clearMarks(); hidePanel(); }
-  });
-
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local" || !changes.isEnabled) return;
-    enabled = changes.isEnabled.newValue !== false;
-    if (!enabled) {
-      clearMarks();
-      hidePanel();
-    } else {
-      scheduleScan(null, true);
-    }
   });
 })();
